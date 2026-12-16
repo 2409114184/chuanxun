@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-accent="green" data-font="sans">
+<html lang="zh-CN" dir="ltr" data-theme="light" data-accent="green" data-font="sans">
 <head>
 <script>window.XY_CLEAN_BUILD = true;</script>
 <meta charset="UTF-8" />
@@ -1644,12 +1644,13 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
   flex: none;
 }
 .top-actions { order: 4; }
-.topbar__me .avatar {
-  width: 30px;
-  height: 30px;
+.topbar .avatar, .topbar__me .avatar {
+  width: 36px;
+  height: 36px;
   flex: none;
-  font-size: 12px;
+  font-size: 14px;
 }
+.topbar__me .avatar { font-size: 13px; }
 .topbar__me-status {
   font-size: 9px;
   line-height: 1.2;
@@ -4615,9 +4616,10 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     if (topMeAv) paintAvatar(topMeAv, db.me);
     if (g) {
       var members = (g.memberIds || []).map(charById).filter(Boolean);
+      var totalPeople = members.length + 1;
       dom.partnerName.textContent = g.name || '群聊';
       dom.partnerMeta.textContent = members.length
-        ? members.length + ' 人 · ' + members.slice(0, 3).map(function (c) { return c.name; }).join('、') + (members.length > 3 ? '…' : '')
+        ? totalPeople + ' 人 · ' + ['我'].concat(members.map(function (c) { return c.name; })).slice(0, 3).join('、') + (totalPeople > 3 ? '…' : '')
         : '还没有人加入';
       var fake = { name: g.name || '群', avatar: members[0] ? members[0].avatar : '' };
       paintAvatar(dom.partnerAvatar, fake);
@@ -4743,7 +4745,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       node.classList.add('msg--recalled');
     } else if (m.type === 'poke') {
       var pb = el('div', 'bubble bubble--poke');
-      var pokeIcon = (senderChar || state.db.partner || {}).pokeIcon || '❤';
+      var pokeIcon = m.pokeIcon || (senderChar || state.db.partner || {}).pokeIcon || '❤';
       pb.appendChild(el('span', 'poke__icon', pokeIcon));
       pb.appendChild(el('span', null, mine ? ('你' + m.text) : ((person.name || '梦角') + m.text)));
       body.appendChild(pb);
@@ -4806,8 +4808,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
           return c ? c.name : '';
         }).filter(Boolean);
         receipt.textContent = names.length ? ('已读 ' + names.join('、')) : '未读';
-      } else {
-        receipt.innerHTML = '<svg class="ico"><use href="#' + (m.status === 'read' ? 'i-double-check' : 'i-check') + '"/></svg>';
+      } else {        receipt.innerHTML = '<svg class="ico"><use href="#' + (m.status === 'read' ? 'i-double-check' : 'i-check') + '"/></svg>';
       }
       meta.appendChild(receipt);
     }
@@ -4852,7 +4853,8 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     avatar.addEventListener('dblclick', function (e) {
       e.preventDefault();
       if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; }
-      pokeAvatar(mine ? 'me' : 'them');
+      if (mine) pokeAvatar('me');
+      else pokeAvatar('them', senderChar || state.db.partner);
     });
 
     return node;
@@ -4969,6 +4971,23 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
   }
 
   /* 群聊已读回执：各成员陆续读掉我发的消息 */
+  function groupReceiptText(m) {
+    var names = (m.readBy || []).map(function (id) {
+      var c = charById(id);
+      return c ? c.name : '';
+    }).filter(Boolean);
+    return names.length ? ('已读 ' + names.join('、')) : '未读';
+  }
+
+  function syncGroupReceiptDom(m) {
+    var node = dom.timeline ? dom.timeline.querySelector('.msg[data-id="' + m.id + '"]') : null;
+    if (!node) return false;
+    var r = node.querySelector('.receipt');
+    if (!r) return false;
+    r.textContent = groupReceiptText(m);
+    return true;
+  }
+
   function scheduleGroupReads(msg, g) {
     (g.memberIds || []).forEach(function (id, i) {
       setTimeout(function () {
@@ -4979,7 +4998,9 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
         m.readBy = m.readBy || [];
         if (m.readBy.indexOf(id) < 0) m.readBy.push(id);
         XY.store.saveSoon(state.db);
-        if (GROUP() && state.groupId === g.id) render();
+        if (GROUP() && state.groupId === g.id) {
+          if (!syncGroupReceiptDom(m)) render();
+        }
       }, 1500 + Math.random() * 2500 + i * 600);
     });
   }
@@ -5136,23 +5157,54 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
   }
 
   /* 双击头像：拍一拍对方，或者拍拍自己 */
-  function pokeAvatar(who) {
+  function pokeAvatar(who, target) {
     var db = state.db;
+    if (who !== 'me' && GROUP() && !target) {
+      var gm = (GROUP().memberIds || []).map(charById).filter(Boolean);
+      if (!gm.length) return;
+      if (gm.length === 1) target = gm[0];
+      else { openGroupPokePicker(gm); return; }
+    }
+    var ch = target || db.partner;
     var msg = {
       id: XY.util.uid('m'),
       sender: 'me',
       type: 'poke',
-      text: who === 'me' ? '拍了拍自己' : ('拍了拍' + (db.partner.name || '梦角')),
+      text: who === 'me' ? '拍了拍自己' : ('拍了拍' + (ch.name || '梦角')),
       createdAt: Date.now(),
       status: 'sent',
       favorited: false,
       replyTo: null
     };
+    if (who !== 'me' && ch) {
+      msg.targetCharId = ch.id;
+      msg.pokeIcon = ch.pokeIcon || db.partner.pokeIcon || '❤';
+    }
     MSGS().push(msg);
     XY.store.saveSoon(db);
     appendRendered(msg);
     playTick('send');
     if (who !== 'me') scheduleReply('', { count: 1, noQuote: true });
+  }
+
+  function openGroupPokePicker(members) {
+    var wrap = el('div');
+    members.forEach(function (ch) {
+      var row = el('button', 'row row--tap');
+      row.type = 'button';
+      var av = el('div', 'avatar avatar--sm');
+      paintAvatar(av, ch);
+      row.appendChild(av);
+      var m = el('div', 'row__main');
+      m.appendChild(el('div', 'row__label', ch.name || '梦角'));
+      row.appendChild(m);
+      row.addEventListener('click', function () {
+        XY.panels.close();
+        pokeAvatar('them', ch);
+      });
+      wrap.appendChild(row);
+    });
+    XY.panels.customSheet('想拍谁？', wrap);
   }
 
   /* ---------- 视频通话（装饰） ---------- */
@@ -5426,7 +5478,8 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     }
 
     function addCallEvent(text) {
-      db.messages.push({
+      char.messages = char.messages || [];
+      char.messages.push({
         id: XY.util.uid('m'),
         sender: 'system',
         type: 'system',
@@ -5434,7 +5487,8 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
         createdAt: Date.now()
       });
       XY.store.saveSoon(db);
-      appendRendered(null);
+      if (db.partner && db.partner.id === char.id) appendRendered(null);
+      else if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
     }
 
     function end(kind, label) {
@@ -5532,26 +5586,42 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     var members = (g.memberIds || []).map(function (id) { return charById(id); }).filter(Boolean);
     if (!members.length) return;
 
+    var tiles = [{ name: db.me.name || '我', avatar: db.me.avatar || '' }].concat(members.map(function (c) {
+      return { name: c.name || '梦角', avatar: c.avatar || '' };
+    }));
+    var total = tiles.length;
+
+    var sizeKey = CALL_SIZES[g.callSize] ? g.callSize : 'std';
+    var sz = CALL_SIZES[sizeKey];
     var win = el('div', 'callwin callwin--group');
-    win.style.width = '286px';
-    win.style.height = '404px';
-    win.style.left = Math.max(10, (window.innerWidth - 286) / 2) + 'px';
-    win.style.top = Math.max(60, (window.innerHeight - 404) / 2 - 40) + 'px';
+    win.style.width = sz.w + 'px';
+    win.style.height = sz.h + 'px';
+    win.style.left = Math.max(10, (window.innerWidth - sz.w) / 2) + 'px';
+    win.style.top = Math.max(60, (window.innerHeight - sz.h) / 2 - 40) + 'px';
 
     var head = el('div', 'callwin__head');
     var timer = el('span', 'callwin__timer', '接通中');
+    var tools = el('div', 'callwin__tools');
+    var minBtn = el('button', 'callwin__tool', '−');
+    minBtn.title = '最小化';
+    var sizeBtn = el('button', 'callwin__tool', '⤢');
+    sizeBtn.title = '窗口大小';
+    tools.appendChild(minBtn);
+    tools.appendChild(sizeBtn);
     head.appendChild(timer);
+    head.appendChild(tools);
+
     var body = el('div', 'callwin__body');
-    members.slice(0, 4).forEach(function (ch) {
+    tiles.slice(0, 4).forEach(function (t) {
       var tile = el('div', 'gcall__tile');
       var av = el('div', 'gcall__avatar');
-      if (ch.avatar) { var im = el('img'); im.src = ch.avatar; av.appendChild(im); }
-      else av.textContent = (ch.name || '梦角').slice(0, 1);
+      if (t.avatar) { var im = el('img'); im.src = t.avatar; av.appendChild(im); }
+      else av.textContent = (t.name || '梦角').slice(0, 1);
       tile.appendChild(av);
-      tile.appendChild(el('div', 'gcall__name', ch.name || '梦角'));
+      tile.appendChild(el('div', 'gcall__name', t.name || '梦角'));
       body.appendChild(tile);
     });
-    if (members.length > 4) body.appendChild(el('div', 'gcall__more', '+' + (members.length - 4) + ' 人'));
+    if (total > 4) body.appendChild(el('div', 'gcall__more', '+' + (total - 4) + ' 人'));
     var foot = el('div', 'callwin__foot');
     var hang = el('button', 'callwin__hang');
     hang.setAttribute('aria-label', '挂断');
@@ -5561,10 +5631,10 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     win.appendChild(body);
     win.appendChild(foot);
     document.body.appendChild(win);
-    activeCallSet({ kind: 'group', groupId: g.id, members: members.length, started: Date.now(), last: Date.now() });
+    activeCallSet({ kind: 'group', groupId: g.id, members: total, started: Date.now(), last: Date.now() });
     makeDraggable(win, head);
 
-    var started = 0, tick = null, ended = false;
+    var started = 0, tick = null, ended = false, pill = null;
     function fmt(ms) {
       var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = ('0' + (s % 60)).slice(-2);
       return h ? (h + ':' + ('0' + m).slice(-2) + ':' + ss) : (m + ':' + ss);
@@ -5573,24 +5643,83 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       g.messages.push({ id: XY.util.uid('m'), sender: 'system', type: 'system', text: text, createdAt: Date.now() });
       XY.store.saveSoon(db);
       if (GROUP() && state.groupId === g.id) render();
+      else if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
     }
     function end() {
       if (ended) return;
       ended = true;
       if (tick) clearInterval(tick);
       if (win.parentNode) win.remove();
+      if (pill && pill.parentNode) pill.remove();
       activeCallClear();
-      addEvent(started ? ('群视频通话 · ' + fmt(Date.now() - started) + '（' + members.length + ' 人）') : '视频通话 · 已取消');
+      addEvent(started ? ('群视频通话 · ' + fmt(Date.now() - started) + '（' + total + ' 人）') : '视频通话 · 已取消');
     }
     hang.addEventListener('click', end);
+
+    /* 窗口大小 */
+    var menu = null;
+    sizeBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu) { menu.remove(); menu = null; return; }
+      menu = el('div', 'callwin__size');
+      Object.keys(CALL_SIZES).forEach(function (k) {
+        var b = el('button', k === sizeKey ? 'on' : '');
+        b.type = 'button';
+        b.innerHTML = '<i class="callwin__dot"></i>' + CALL_SIZES[k].n;
+        b.addEventListener('click', function () {
+          sizeKey = k;
+          var s = CALL_SIZES[k];
+          g.callSize = k; g.callW = s.w; g.callH = s.h;
+          XY.store.saveSoon(db);
+          win.style.width = s.w + 'px';
+          win.style.height = s.h + 'px';
+          menu.remove();
+          menu = null;
+        });
+        menu.appendChild(b);
+      });
+      win.appendChild(menu);
+    });
+
+    /* 最小化成胶囊 */
+    minBtn.addEventListener('click', function () {
+      win.style.display = 'none';
+      pill = el('div', 'callpill');
+      var pa = el('div', 'callpill__avatar');
+      var first = members[0];
+      if (first && first.avatar) { var pim = el('img'); pim.src = first.avatar; pa.appendChild(pim); }
+      else pa.textContent = '群';
+      var pn = el('div', 'callpill__name', g.name || '群聊');
+      var pt = el('div', 'callpill__time', timer.textContent);
+      var ph = el('button', 'callpill__hang');
+      ph.innerHTML = '<svg class="ico"><use href="#i-hangup"/></svg>';
+      ph.addEventListener('click', function (e) { e.stopPropagation(); end(); });
+      pill.appendChild(pa);
+      pill.appendChild(pn);
+      pill.appendChild(pt);
+      pill.appendChild(ph);
+      document.body.appendChild(pill);
+      makeDraggable(pill, pill);
+      pill.addEventListener('click', function () {
+        if (pill && pill.parentNode) pill.remove();
+        pill = null;
+        win.style.display = '';
+      });
+    });
 
     function begin() {
       started = Date.now();
       var ac = db.meta && db.meta.activeCall;
       if (ac) { ac.started = started; ac.last = started; }
       timer.textContent = '00:00';
+      if (tick) clearInterval(tick);
       tick = setInterval(function () {
-        timer.textContent = fmt(Date.now() - started);
+        var t = fmt(Date.now() - started);
+        timer.textContent = t;
+        if (pill) {
+          var pt = pill.querySelector('.callpill__time');
+          if (pt) pt.textContent = t;
+        }
         var ac2 = db.meta && db.meta.activeCall;
         if (ac2) {
           ac2.last = Date.now();
@@ -5949,7 +6078,8 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
           });
           g.messages.push(msg);
           XY.store.saveSoon(db);
-          render();
+          if (GROUP() && state.groupId === g.id) render();
+          else if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
           if (msg.type !== 'poke') playTick('receive');
           if (ENG().notify && (document.hidden || !(GROUP() && state.groupId === g.id) || (XY.router && XY.router.current !== 'chat'))) {
             XY.notify(g.name || '群聊', (ch.name || '群成员') + '：' + (pm.text || (pm.image ? '[图片]' : '发来一条消息')));
@@ -7851,6 +7981,17 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     row.appendChild(m);
     c.appendChild(row);
 
+    /* 我是群里的固定成员 */
+    var selfRow = el('div', 'row');
+    var selfAv = el('div', 'avatar avatar--sm');
+    paintAvatar(selfAv, db.me);
+    selfRow.appendChild(selfAv);
+    var selfMain = el('div', 'row__main');
+    selfMain.appendChild(el('div', 'row__label', db.me.name || '我'));
+    selfMain.appendChild(el('div', 'row__hint', '在群里'));
+    selfRow.appendChild(selfMain);
+    c.appendChild(selfRow);
+
     (g.memberIds || []).forEach(function (id) {
       var ch = (db.characters || []).filter(function (x) { return x.id === id; })[0];
       if (!ch) return;
@@ -8163,7 +8304,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
         var row = el('div', 'row row--tap');
         var m = el('div', 'row__main');
         m.appendChild(el('div', 'row__label', g.name || '群聊'));
-        m.appendChild(el('div', 'row__hint', (g.memberIds || []).length + ' 人'));
+        m.appendChild(el('div', 'row__hint', ((g.memberIds || []).length + 1) + ' 人'));
         row.appendChild(m);
         row.addEventListener('click', function () {
           XY.chat.openGroup(g.id);
@@ -12239,7 +12380,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       body.className = 'chat-row__body';
       var name = document.createElement('div');
       name.className = 'chat-row__name';
-      name.textContent = (g.name || '群聊') + (members.length ? ' · ' + members.length + ' 人' : '');
+      name.textContent = (g.name || '群聊') + (members.length ? ' · ' + (members.length + 1) + ' 人' : '');
       body.appendChild(name);
       var prev = document.createElement('div');
       prev.className = 'chat-row__preview';
