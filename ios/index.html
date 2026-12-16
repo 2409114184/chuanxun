@@ -3737,6 +3737,20 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       ch.moments = ch.moments.filter(function (p) { return p && p.author !== 'me'; });
     });
 
+    /* 老数据的评论没记是谁发的：按角色锁死，别让名字随当前角色乱变 */
+    function lockCommentChars(list, fallbackId) {
+      (list || []).forEach(function (p) {
+        if (!p || !Array.isArray(p.comments)) return;
+        p.comments.forEach(function (c) {
+          if (c && c.who === 'them' && !c.charId) c.charId = fallbackId;
+        });
+      });
+    }
+    lockCommentChars(db.myMoments, db.activeId);
+    (db.characters || []).forEach(function (ch) {
+      lockCommentChars(ch.moments, ch.id);
+    });
+
     /* 公用字卡：第一次升级时补一次旧站导出的分组，之后不再自动补 */
     if (!db.meta) db.meta = {};
     if ((!Array.isArray(db.commonLibrary) || !db.commonLibrary.length) && !db.meta.commonSeeded) {
@@ -4082,8 +4096,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
 /* ===== js/engine.js ===== */
 /* 絮语 · 回复引擎
    纯函数为主，便于单测（node 里也能跑）。
-   设计目标：在「随机」和「像在听你说话」之间取一个甜点。
-   原站是均匀随机，这里补上了分组权重与关键词命中。 */
+   与原版一致：从启用的字卡里等概率随机抽取，不做关键词匹配，也不看权重。 */
 (function (XY) {
   'use strict';
 
@@ -4101,17 +4114,10 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     return String(text || '').toLowerCase().replace(/\s+/g, '');
   }
 
-  function weightedPick(list, weightOf, rand) {
+  function pickUniform(list, rand) {
     rand = rand || Math.random;
-    var total = 0, i;
-    for (i = 0; i < list.length; i++) total += Math.max(0, weightOf(list[i]));
-    if (total <= 0) return list.length ? list[Math.floor(rand() * list.length)] : null;
-    var r = rand() * total;
-    for (i = 0; i < list.length; i++) {
-      r -= Math.max(0, weightOf(list[i]));
-      if (r <= 0) return list[i];
-    }
-    return list[list.length - 1];
+    if (!list || !list.length) return null;
+    return list[Math.floor(rand() * list.length)];
   }
 
   function chooseCount(multi, rand) {
@@ -4143,26 +4149,12 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
         out.push({
           groupId: g.id,
           groupName: g.name,
-          groupWeight: typeof g.weight === 'number' ? g.weight : 1,
-          keywords: (g.keywords || []).concat(item.keywords || []),
           item: item,
-          text: text,
-          weight: (typeof item.weight === 'number' ? item.weight : 1)
+          text: text
         });
       });
     });
     return out;
-  }
-
-  function scoreMatches(candidate, rawText) {
-    if (!rawText) return 0;
-    var t = normalize(rawText);
-    var hits = 0;
-    (candidate.keywords || []).forEach(function (k) {
-      k = normalize(k);
-      if (k && t.indexOf(k) !== -1) hits++;
-    });
-    return hits;
   }
 
   /* 单条消息的文本材料：模板 → emoji 混入 */
@@ -4248,10 +4240,6 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     }
     var count = wanted;
 
-    function weightOf(c) {
-      return c.weight * c.groupWeight;
-    }
-
     /* 多张字卡拼成一条（更像是把两句话连着说） */
     var combineChance = clamp(Number(engine.combine == null ? 12 : engine.combine) || 0, 0, 100) / 100;
     if (count === 1 && rand() < combineChance) {
@@ -4261,7 +4249,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       for (var c = 0; c < n; c++) {
         var cs = pool.filter(function (x) { return !usedC[x.item.id]; });
         if (!cs.length) break;
-        var pk = weightedPick(cs, weightOf, rand);
+        var pk = pickUniform(cs, rand);
         if (!pk) break;
         usedC[pk.item.id] = true;
         pieces.push(composeText(db, pk, engine, rand));
@@ -4287,7 +4275,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       var candidates = pool.filter(function (c) { return !used[c.item.id]; });
       if (!candidates.length) { used = {}; candidates = pool; }
 
-      var picked = weightedPick(candidates, weightOf, rand);
+      var picked = pickUniform(candidates, rand);
 
       if (!picked) break;
       used[picked.item.id] = true;
@@ -4350,7 +4338,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     plan: plan,
     buildPool: buildPool,
     chooseCount: chooseCount,
-    weightedPick: weightedPick,
+    pickUniform: pickUniform,
     fillTemplate: fillTemplate,
     randDelay: randDelay
   };
@@ -6380,6 +6368,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
           state.db.partner.avatar = data;
           XY.store.saveSoon(state.db);
           paintAvatars();
+          paintHeader();
           if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
           XY.toast('头像换好了');
         });
@@ -7094,18 +7083,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
 
     var commented = false;
     if (Math.random() < 0.5) {
-      addCharComment(postId, ch);
-      commented = true;
-    }
-
-    /* 追评：先 30%，再 15% */
-    if (commented && Math.random() < 0.3) {
-      setTimeout(function () {
-        addCharComment(postId, ch, true);
-        if (Math.random() < 0.15) {
-          setTimeout(function () { addCharComment(postId, ch, true); }, 8000 + Math.random() * 12000);
-        }
-      }, 8000 + Math.random() * 12000);
+      commented = addCharComment(postId, ch);
     }
 
     save();
@@ -7117,40 +7095,46 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
 
   function addCharComment(postId, ch, follow) {
     var post = findMoment(postId);
-    if (!post) return;
+    if (!post) return false;
     post.comments = post.comments || [];
     var pool = XY.engine.buildPool({ library: ch.library || [] });
     var entry = { who: 'them', charId: ch.id, at: Date.now(), follow: !!follow };
 
-    /* 20% 概率发一张对方的表情图 */
+    /* 只有表情图或字卡能作为评论；都没有就不硬凑 */
     var stickers = ch.partnerStickers || [];
     if (stickers.length && Math.random() < 0.2) {
       entry.image = stickers[Math.floor(Math.random() * stickers.length)];
     } else if (pool.length) {
       entry.text = pool[Math.floor(Math.random() * pool.length)].text;
     } else {
-      entry.text = '嗯，看到了。';
+      return false;
     }
 
-    /* 追评时偶尔带上一句「回复 我」 */
-    if (follow && Math.random() < 0.3) entry.replyTo = state.db.me.name || '我';
+    /* 只有我真的在这条动态下评论过，追评才可能是「回复 我」 */
+    var mine = (post.comments || []).some(function (x) { return x.who === 'me'; });
+    if (follow && mine && Math.random() < 0.3) entry.replyTo = state.db.me.name || '我';
     post.comments.push(entry);
     save();
     if (XY.router.current === 'moments') render();
+    return true;
   }
 
-  /* 我评论之后，某个角色可能来回我 */
+  /* 我评论之后，这条动态的角色可能来回我（在谁的地盘就由谁来，其余随机） */
   function scheduleReplyToMyComment(postId) {
     if (Math.random() > 0.5) return;
+    var hit = findPost(postId);
+    if (!hit) return;
     var chars = (state.db.characters || []).slice();
     if (!chars.length) return;
-    var ch = chars[Math.floor(Math.random() * chars.length)];
+    var ch = hit.owner || chars[Math.floor(Math.random() * chars.length)];
+    if (!ch) return;
     var e2 = ch.engine || {};
     var min2 = Math.max(1000, Number(e2.delayMin) || 2000);
     var max2 = Math.max(min2, Number(e2.delayMax) || 300000);
     setTimeout(function () {
-      var post = findMoment(postId);
-      if (!post) return;
+      var hit2 = findPost(postId);
+      if (!hit2) return;
+      var post = hit2.p;
       state.db.momentViews = state.db.momentViews || [];
       state.db.momentViews.push({ postId: postId, charId: ch.id, at: Date.now() });
       state.db.momentViews = state.db.momentViews.slice(-400);
@@ -7164,8 +7148,10 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       var stickers = ch.partnerStickers || [];
       if (stickers.length && Math.random() < 0.2) {
         entry.image = stickers[Math.floor(Math.random() * stickers.length)];
+      } else if (pool.length) {
+        entry.text = pool[Math.floor(Math.random() * pool.length)].text;
       } else {
-        entry.text = pool.length ? pool[Math.floor(Math.random() * pool.length)].text : '嗯，我在。';
+        return;
       }
       post.comments.push(entry);
       save();
@@ -9425,7 +9411,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     root.appendChild(tools);
 
     var count = db.library.reduce(function (a, g) { return a + g.items.length; }, 0);
-    var info = el('div', 'row__hint', '共 ' + db.library.length + ' 组 / ' + count + ' 句。命中关键词的组会更常被抽到。');
+    var info = el('div', 'row__hint', '共 ' + db.library.length + ' 组 / ' + count + ' 句。启用的句子等概率随机抽取。');
     info.style.margin = '2px 2px 10px';
     root.appendChild(info);
 
@@ -9453,11 +9439,6 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       nameLine.appendChild(el('span', 'lib-group__count', g.items.length + ' 句'));
       if (!g.enabled) nameLine.appendChild(el('span', 'lib-group__count', '已停用'));
       nameWrap.appendChild(nameLine);
-      if (g.keywords && g.keywords.length) {
-        var kw = el('div', 'row__hint', '关键词：' + g.keywords.join(' · '));
-        kw.style.marginTop = '2px';
-        nameWrap.appendChild(kw);
-      }
       head.appendChild(nameWrap);
 
       var swBtn = el('button', 'chip' + (g.enabled ? ' chip--on' : ''), g.enabled ? '启用' : '停用');
@@ -10411,10 +10392,6 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     });
     colorRow.appendChild(sw);
     c.appendChild(colorRow);
-
-    c.appendChild(rangeRow('权重', '越大越容易被抽到', g.weight, 0.2, 3, 0.1,
-      function (v) { return '×' + v.toFixed(1); }, function (v) { g.weight = Math.round(v * 10) / 10; }));
-
     root.appendChild(c);
 
     var bar = el('div');
@@ -10465,8 +10442,6 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     main.appendChild(ta);
     row.appendChild(main);
     c.appendChild(row);
-    c.appendChild(rangeRow('权重', '同一组里也分常说的和不常说的', item.weight, 0.2, 3, 0.1,
-      function (v) { return '×' + v.toFixed(1); }, function (v) { item.weight = Math.round(v * 10) / 10; }));
     root.appendChild(c);
 
     var bar = el('div');

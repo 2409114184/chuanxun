@@ -1,11 +1,11 @@
-# 传讯 2.0 · 下载页
+# 传讯 2.1 · 下载页
 
 这个仓库是给两个平台分别提供下载的，**安卓和 iOS 已分开**，不会混。
 
 ## 目录
 
 - `index.html`：下载首页（会显示两个按钮）
-- `android/chuanxun-2.0.apk`：安卓安装包（给安卓手机）
+- `android/chuanxun-2.1.apk`：安卓安装包（给安卓手机）
 - `ios/`：iPhone 用的网页版（PWA）
   - `index.html`、`manifest.json`、`sw.js` 和图标
 
