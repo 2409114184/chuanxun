@@ -122,6 +122,7 @@ button { border: 0; background: none; cursor: pointer; }
 
 /* ---------- 舞台 ---------- */
 .stage {
+  height: 100vh;
   height: 100dvh;
   display: flex;
   align-items: stretch;
@@ -136,6 +137,7 @@ button { border: 0; background: none; cursor: pointer; }
   position: relative;
   width: 100%;
   max-width: 560px;
+  height: 100vh;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -149,7 +151,7 @@ button { border: 0; background: none; cursor: pointer; }
 .phone::before {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   pointer-events: none;
   background:
     radial-gradient(70% 45% at 50% 0%, rgba(255, 255, 255, .55), transparent 70%),
@@ -165,6 +167,7 @@ html[data-theme="dark"] .phone::before {
 @media (min-width: 620px) {
   .stage { padding: 22px 0; }
   .phone {
+    height: calc(100vh - 44px);
     height: calc(100dvh - 44px);
     border-radius: 22px;
     border: 1px solid var(--line-strong);
@@ -173,7 +176,7 @@ html[data-theme="dark"] .phone::before {
   .phone::after {
     content: "";
     position: absolute;
-    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0; inset: 0;
     border-radius: 22px;
     pointer-events: none;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);
@@ -190,7 +193,7 @@ html[data-theme="dark"] .phone::before {
   align-items: center;
   gap: 11px;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  background: var(--bg);
   backdrop-filter: blur(18px) saturate(1.2);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
   border-bottom: 1px solid var(--line);
@@ -201,6 +204,7 @@ html[data-theme="dark"] .phone::before {
   flex: none;
   width: 40px;
   height: 40px;
+  padding: 0;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -325,7 +329,7 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
   color: var(--ink-3);
   border: 1px solid var(--line);
   border-radius: 99px;
-  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  background: var(--paper);
   transition: color .2s, border-color .2s;
 }
 .load-more:hover { color: var(--accent); border-color: var(--accent-line); }
@@ -376,6 +380,7 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
 .msg__body {
   display: flex;
   flex-direction: column;
+  max-width: 78%;
   max-width: min(78%, 420px);
   min-width: 0;
 }
@@ -453,7 +458,7 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
   margin: 10px auto;
   padding: 4px 12px;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--paper-2) 70%, transparent);
+  background: var(--paper-2);
   border: 1px solid var(--line);
   color: var(--ink-3);
   font-family: var(--font-ui) !important;
@@ -598,7 +603,7 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
   position: relative;
   z-index: 12;
   border-top: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  background: var(--bg);
   backdrop-filter: blur(18px) saturate(1.15);
   -webkit-backdrop-filter: blur(18px) saturate(1.15);
   padding: 9px 12px calc(9px + var(--safe-b));
@@ -807,7 +812,7 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
 /* ---------- 新手功能指引 ---------- */
 .tour-overlay {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   z-index: 10000;
   background: transparent;
 }
@@ -824,6 +829,8 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
 .tour-popover {
   position: fixed;
   z-index: 10002;
+  width: 320px;
+  max-width: calc(100vw - 30px);
   width: min(320px, calc(100vw - 30px));
   box-sizing: border-box;
   background: var(--paper);
@@ -874,7 +881,7 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
 /* 首次进入原作者声明 */
 .author-notice {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   z-index: 12000;
   display: grid;
   place-items: center;
@@ -882,6 +889,8 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
   background: rgba(18, 22, 18, .48);
 }
 .author-notice__card {
+  width: 100%;
+  max-width: 330px;
   width: min(330px, 100%);
   background: var(--paper);
   color: var(--ink);
@@ -904,7 +913,7 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
 /* ---------- 弹层 ---------- */
 .scrim {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   background: rgba(28, 22, 15, .34);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
@@ -920,6 +929,7 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
   transform: translateX(-50%);
   width: 100%;
   max-width: 560px;
+  max-height: 88vh;
   max-height: 88dvh;
   display: flex;
   flex-direction: column;
@@ -1231,7 +1241,7 @@ textarea.input { min-height: 88px; resize: vertical; line-height: 1.6; font-fami
 .tarot-card--flip { transform: rotateY(180deg); }
 .tarot-card__face {
   position: absolute;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   border-radius: 10px;
   display: flex;
   flex-direction: column;
@@ -1337,7 +1347,7 @@ textarea.input { min-height: 88px; resize: vertical; line-height: 1.6; font-fami
 /* 引导 */
 .onboard {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   z-index: 90;
   display: grid;
   place-items: center;
@@ -1388,6 +1398,7 @@ textarea.input { min-height: 88px; resize: vertical; line-height: 1.6; font-fami
   bottom: calc(96px + var(--safe-b));
   transform: translate(-50%, 12px);
   z-index: 100;
+  max-width: 86vw;
   max-width: min(86vw, 400px);
   padding: 10px 16px;
   border-radius: 12px;
@@ -1408,7 +1419,7 @@ textarea.input { min-height: 88px; resize: vertical; line-height: 1.6; font-fami
 /* 图片查看 */
 .lightbox {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   z-index: 95;
   background: rgba(12, 10, 8, .9);
   display: grid;
@@ -1519,7 +1530,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
 /* ---------- 视图骨架（微信式） ---------- */
 .view-area { position: relative; flex: 1; min-height: 0; z-index: 1; }
 .view {
-  position: absolute; inset: 0;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   display: flex; flex-direction: column;
   background: var(--bg);
 }
@@ -1548,7 +1559,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
   align-items: center;
   gap: 8px;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  background: var(--bg);
   backdrop-filter: blur(16px) saturate(1.15);
   -webkit-backdrop-filter: blur(16px) saturate(1.15);
   border-bottom: 1px solid var(--line);
@@ -1863,7 +1874,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
   display: flex;
   z-index: 20;
   border-top: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  background: var(--bg);
   backdrop-filter: blur(18px) saturate(1.1);
   -webkit-backdrop-filter: blur(18px) saturate(1.1);
   padding-bottom: var(--safe-b);
@@ -2063,7 +2074,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
 /* ---------- 开场 ---------- */
 .boot {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   z-index: 200;
   display: grid;
   place-items: center;
@@ -2238,7 +2249,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
 /* ---------- 视频通话 ---------- */
 .call {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   z-index: 130;
   display: flex;
   flex-direction: column;
@@ -2411,7 +2422,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
 
 /* ---------- 来电 ---------- */
 .callin {
-  position: fixed; inset: 0; z-index: 140;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 140;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3594,6 +3605,10 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       return {
         id: g.id || uid('g'),
         name: g.name || '群聊',
+        avatar: typeof g.avatar === 'string' ? g.avatar : '',
+        callSize: g.callSize || '',
+        callW: typeof g.callW === 'number' ? g.callW : 0,
+        callH: typeof g.callH === 'number' ? g.callH : 0,
         createdAt: g.createdAt || Date.now(),
         memberIds: Array.isArray(g.memberIds) ? g.memberIds : [],
         declinedIds: Array.isArray(g.declinedIds) ? g.declinedIds : [],
@@ -4621,7 +4636,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       dom.partnerMeta.textContent = members.length
         ? totalPeople + ' 人 · ' + ['我'].concat(members.map(function (c) { return c.name; })).slice(0, 3).join('、') + (totalPeople > 3 ? '…' : '')
         : '还没有人加入';
-      var fake = { name: g.name || '群', avatar: members[0] ? members[0].avatar : '' };
+      var fake = { name: g.name || '群', avatar: g.avatar || (members[0] ? members[0].avatar : '') };
       paintAvatar(dom.partnerAvatar, fake);
       paintAvatar(dom.typingAvatar, fake);
       var meAvatarG = document.querySelector('.avatar--me');
@@ -5687,7 +5702,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       pill = el('div', 'callpill');
       var pa = el('div', 'callpill__avatar');
       var first = members[0];
-      if (first && first.avatar) { var pim = el('img'); pim.src = first.avatar; pa.appendChild(pim); }
+      if (g.avatar || (first && first.avatar)) { var pim = el('img'); pim.src = g.avatar || first.avatar; pa.appendChild(pim); }
       else pa.textContent = '群';
       var pn = el('div', 'callpill__name', g.name || '群聊');
       var pt = el('div', 'callpill__time', timer.textContent);
@@ -5798,7 +5813,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     var box = el('div', 'callin');
     var top = el('div', 'callin__top');
     var av = el('div', 'callin__avatar');
-    if (first && first.avatar) { var img = el('img'); img.src = first.avatar; av.appendChild(img); }
+    if (g.avatar || (first && first.avatar)) { var img = el('img'); img.src = g.avatar || first.avatar; av.appendChild(img); }
     else av.textContent = (g.name || '群').slice(0, 1);
     top.appendChild(av);
     top.appendChild(el('div', 'callin__name', g.name || '群聊'));
@@ -5957,6 +5972,22 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     paintTyping();
   }
 
+  function groupTypingAdd(key, name) {
+    state.typing = state.typing || {};
+    var list = state.typing[key] || [];
+    if (list.indexOf(name) < 0) list = list.concat(name);
+    state.typing[key] = list;
+    paintTyping();
+  }
+
+  function groupTypingRemove(key, name) {
+    state.typing = state.typing || {};
+    var list = (state.typing[key] || []).filter(function (n) { return n !== name; });
+    if (list.length) state.typing[key] = list;
+    else delete state.typing[key];
+    paintTyping();
+  }
+
   /* ---------- 提问：问题进聊天，回执也进聊天 ---------- */
   function postAsk(entry) {
     var db = state.db;
@@ -6035,12 +6066,12 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     state.pending = true;
     state.pendingKey = 'g:' + g.id;
 
-    var pool = members.slice().sort(function () { return Math.random() - 0.5; });
-    var n = Math.random() < 0.3 ? Math.min(2, pool.length) : 1;
-    pool = pool.slice(0, n);
+    /* 每位成员都按自己的设置独立判断回不回、怎么回、多久回 */
+    var pool = members.slice();
 
-    var acc = 0;
+    var key = 'g:' + g.id;
     var queued = 0;
+    var maxEnd = 0;
     pool.forEach(function (ch) {
       var plan = XY.engine.plan({
         settings: db.settings,
@@ -6051,14 +6082,14 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       }, userText || '', { noQuote: true });
       if (plan.ignored || !plan.messages.length) return;
       queued++;
-      acc += 700 + Math.random() * 1200;
-      later(function () {
-        showTypingKey('g:' + g.id, (state.typing['g:' + g.id] || []).concat(ch.name || '群成员'));
-      }, Math.max(0, acc - 400));
+      var nm = ch.name || '群成员';
+      var charAcc = 0;
+      var firstDelay = plan.messages[0].delayMs || 0;
+      /* 每个角色按自己的「最短/最长等待」开始打字 */
+      later(function () { groupTypingAdd(key, nm); }, Math.max(0, firstDelay - 400));
       plan.messages.forEach(function (pm) {
-        acc += 500 + Math.random() * 900;
+        charAcc += pm.delayMs;
         later(function () {
-          showTypingKey('g:' + g.id, null);
           var msg = {
             id: XY.util.uid('m'),
             sender: 'them',
@@ -6082,21 +6113,22 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
           else if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
           if (msg.type !== 'poke') playTick('receive');
           if (ENG().notify && (document.hidden || !(GROUP() && state.groupId === g.id) || (XY.router && XY.router.current !== 'chat'))) {
-            XY.notify(g.name || '群聊', (ch.name || '群成员') + '：' + (pm.text || (pm.image ? '[图片]' : '发来一条消息')));
+            XY.notify(g.name || '群聊', nm + '：' + (pm.text || (pm.image ? '[图片]' : '发来一条消息')));
           }
-        }, acc);
+        }, charAcc);
       });
+      later(function () { groupTypingRemove(key, nm); }, charAcc + 250);
+      maxEnd = Math.max(maxEnd, charAcc + 250);
     });
 
     if (!queued) {
       state.pending = false;
-      XY.toast('群成员的字卡都还是空的', 'info', 3000);
+      XY.toast('群成员现在都没有回复（字卡为空或被设为已读不回）', 'info', 3000);
       return;
     }
     later(function () {
-      showTypingKey('g:' + g.id, null);
-      state.pending = false;
-    }, acc + 1200);
+      if (state.pendingKey === key) state.pending = false;
+    }, maxEnd + 500);
   }
 
   /* 低概率主动转账：单个角色，6 小时内最多一次 */
@@ -6656,6 +6688,15 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       profileTimer = setTimeout(function () {
         profileTimer = null;
         pickCropImage(function (data) {
+          var gg = GROUP();
+          if (gg) {
+            gg.avatar = data;
+            XY.store.saveSoon(state.db);
+            refresh();
+            if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
+            XY.toast('群头像换好了');
+            return;
+          }
           state.db.partner.avatar = data;
           XY.store.saveSoon(state.db);
           refresh();
@@ -7948,7 +7989,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       var ids = Object.keys(picked).filter(function (k) { return picked[k]; });
       if (!ids.length) { XY.toast('至少邀请一位', 'warn'); return; }
       var g = {
-        id: XY.util.uid('g'), name: name, createdAt: Date.now(),
+        id: XY.util.uid('g'), name: name, avatar: '', createdAt: Date.now(),
         memberIds: [], declinedIds: [], pendingIds: [], messages: []
       };
       g.messages.push({ id: XY.util.uid('m'), type: 'system', text: '群聊「' + name + '」已创建，邀请已发出', createdAt: Date.now() });
@@ -7970,6 +8011,33 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
 
     var root = el('div');
     var c = card();
+
+    /* 群头像 */
+    var gMembers = (g.memberIds || []).map(function (id) {
+      return (db.characters || []).filter(function (x) { return x.id === id; })[0];
+    }).filter(Boolean);
+    var gAvRow = el('div', 'avatar-row');
+    var gAv = el('button', 'avatar avatar--xl');
+    gAv.type = 'button';
+    paintAvatar(gAv, { name: g.name || '群聊', avatar: g.avatar || (gMembers[0] ? gMembers[0].avatar : '') });
+    gAv.addEventListener('click', function () {
+      if (!XY.chat || !XY.chat.pickCropImage) return;
+      XY.chat.pickCropImage(function (data) {
+        g.avatar = data;
+        paintAvatar(gAv, { name: g.name || '群聊', avatar: data });
+        save();
+        if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
+        if (XY.chat && XY.chat.paintHeader) XY.chat.paintHeader();
+        XY.toast('群头像换好了');
+      });
+    });
+    gAvRow.appendChild(gAv);
+    var gAvMain = el('div', 'row__main');
+    gAvMain.appendChild(el('div', 'row__label', '群头像'));
+    gAvMain.appendChild(el('div', 'row__hint', '点一下可以更换群头像'));
+    gAvRow.appendChild(gAvMain);
+    c.appendChild(gAvRow);
+
     var row = el('div', 'row');
     var m = el('div', 'row__main');
     m.appendChild(el('div', 'row__label', '群名称'));
@@ -12373,7 +12441,14 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
 
       var av = document.createElement('div');
       av.className = 'chat-row__avatar chat-row__avatar--group';
-      av.textContent = '群';
+      if (g.avatar) {
+        var gi = document.createElement('img');
+        gi.src = g.avatar;
+        gi.alt = '';
+        av.appendChild(gi);
+      } else {
+        av.textContent = '群';
+      }
       row.appendChild(av);
 
       var body = document.createElement('div');
