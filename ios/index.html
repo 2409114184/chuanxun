@@ -408,6 +408,13 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
   transition: opacity .2s;
 }
 .msg--first .msg__avatar { opacity: 1; }
+/* 梦角的每条消息都显示头像，连发也显示；大小可在「外观」里调 */
+.msg--them .msg__avatar {
+  width: var(--msg-avatar-them, 36px);
+  height: var(--msg-avatar-them, 36px);
+  font-size: calc(var(--msg-avatar-them, 36px) * .38);
+  opacity: 1;
+}
 
 .msg__body {
   display: flex;
@@ -2326,11 +2333,18 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
 }
 .chat-row__avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .chat-row__body { flex: 1; min-width: 0; }
+.chat-row__title { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .chat-row__name {
   font-size: 15px; font-weight: 600; letter-spacing: .3px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: color .16s;
+  min-width: 0;
 }
+.chat-row__pin {
+  display: inline-flex; align-items: center; flex: none;
+  color: var(--accent); opacity: .85;
+}
+.chat-row__pin .ico { width: 12px; height: 12px; }
 .chat-row__preview {
   margin-top: 4px;
   font-size: 12.5px;
@@ -3106,6 +3120,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7"/><path d="M6.5 7 7.4 19a2 2 0 0 0 2 1.9h5.2a2 2 0 0 0 2-1.9L17.5 7"/><path d="M10.5 11v5.5M13.5 11v5.5"/></symbol>
     <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9.5 6.5C6.9 8 5.5 10.2 5.5 13v4.5h4.7V12H7.6c0-1.7.7-2.9 2.4-3.9Z"/><path d="M18.5 6.5C15.9 8 14.5 10.2 14.5 13v4.5h4.7V12h-2.6c0-1.7.7-2.9 2.4-3.9Z"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.2 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8L12 3.6Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4-1-6Z"/><path d="M12 13v8"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M15 6.5V5.4A1.4 1.4 0 0 0 13.6 4H5.4A1.4 1.4 0 0 0 4 5.4v8.2A1.4 1.4 0 0 0 5.4 15h1.1"/></symbol>
     <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
     <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
@@ -3430,8 +3445,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     three:  { name: '抽三张', slots: ['此前', '此刻', '往后'] }
   };
 
-  /* 角色自己的字卡默认留空；公用字卡见 seed-common.js */
-  XY.SEED_LIBRARY = [];
+  /* 角色自己的两组示例字卡；公用字卡见 seed-common.js。干净版会清空这些预设。 */
+  XY.SEED_LIBRARY = [
+    {
+      name: '日常', color: '#9489a8', weight: 1, keywords: [],
+      items: ['我在。', '嗯，听到了。', '继续说，我在听。', '这件事我记住了。', '好，那就这样。', '别急，慢慢来。', '今天过得怎么样？', '需要我做什么吗？']
+    },
+    {
+      name: '累了', color: '#7e97ad', weight: 1.2, keywords: ['累', '烦', '难过'],
+      items: ['先休息一下吧。', '不用急着好起来。', '想说就说，不想说也没关系。']
+    }
+  ];
 
   /* 出厂默认表情 / 拍一拍 / 状态：通用款，可以自己改 */
   XY.SEED_EMOJIS = [
@@ -4121,6 +4145,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       callH: 0,
       chatBg: null,
       momentsBg: '',
+      momentsBgView: null,
+      pinned: false,
       /* 默认群聊主动倾向：0–18，隐藏值，不提供设置入口 */
       groupChatChance: Math.floor(Math.random() * 19),
       engine: defaultEngine(),
@@ -4221,6 +4247,21 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         declinedIds: Array.isArray(g.declinedIds) ? g.declinedIds : [],
         pendingIds: Array.isArray(g.pendingIds) ? g.pendingIds : [],
         messages: Array.isArray(g.messages) ? g.messages.slice(-3000) : [],
+        asks: (Array.isArray(g.asks) ? g.asks : []).map(function (a) {
+          if (!a || !a.id) return null;
+          return {
+            id: a.id,
+            question: String(a.question || ''),
+            options: Array.isArray(a.options) ? a.options : [],
+            mode: a.mode === 'multi' ? 'multi' : 'single',
+            createdAt: Number(a.createdAt) || 0,
+            answers: (Array.isArray(a.answers) ? a.answers : []).filter(function (x) {
+              return x && x.charId;
+            }).map(function (x) {
+              return { charId: x.charId, picked: Array.isArray(x.picked) ? x.picked.slice() : [], createdAt: Number(x.createdAt) || 0 };
+            })
+          };
+        }).filter(Boolean).slice(0, 30),
         lastReadAt: typeof g.lastReadAt === 'number' ? g.lastReadAt : Date.now()
       };
     }).filter(function (g) { return g.id; });
@@ -4310,6 +4351,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!Array.isArray(ch.mottos)) ch.mottos = [];
     if (!('chatBg' in ch)) ch.chatBg = null;
     if (typeof ch.momentsBg !== 'string') ch.momentsBg = '';
+    if (!ch.momentsBgView || typeof ch.momentsBgView !== 'object') ch.momentsBgView = null;
+    ch.pinned = !!ch.pinned;
     ch.engine = Object.assign({}, defaultEngine(), ch.engine || {});
     ch.engine.multi = [75, 20, 5];
     ch.engine.autoMulti = 'normal';
@@ -4347,6 +4390,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       activeId: c.id,
       myMoments: [],
       myMomentsBg: '',
+      myMomentsBgView: null,
       myMomentsSeenAt: 0,
       momentViews: [],
       walletLog: [],
@@ -4364,6 +4408,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         },
         font: 'sans',
         fontSize: 16,
+        chatAvatarSize: 36,
         bubble: 'bubble',
         background: {
           type: 'preset', value: 'paper',
@@ -4410,6 +4455,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       activeId: c.id,
       myMoments: [],
       myMomentsBg: '',
+      myMomentsBgView: null,
       myMomentsSeenAt: 0,
       momentViews: [],
       commonLibrary: seedCommon(),
@@ -4464,6 +4510,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         activeId: raw.activeId,
         myMoments: Array.isArray(raw.myMoments) ? raw.myMoments : [],
         myMomentsBg: typeof raw.myMomentsBg === 'string' ? raw.myMomentsBg : '',
+        myMomentsBgView: (raw.myMomentsBgView && typeof raw.myMomentsBgView === 'object') ? raw.myMomentsBgView : null,
         myMomentsSeenAt: typeof raw.myMomentsSeenAt === 'number' ? raw.myMomentsSeenAt : 0,
         momentViews: Array.isArray(raw.momentViews) ? raw.momentViews : [],
         walletLog: Array.isArray(raw.walletLog) ? raw.walletLog : [],
@@ -4532,12 +4579,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!/^#[0-9a-f]{6}$/i.test(db.settings.bgGradient.c1 || '')) db.settings.bgGradient.c1 = '#f8ece0';
     if (!/^#[0-9a-f]{6}$/i.test(db.settings.bgGradient.c2 || '')) db.settings.bgGradient.c2 = '#e9e9f4';
     if (!Array.isArray(db.settings.schemes)) db.settings.schemes = [];
+    if (!(Number(db.settings.chatAvatarSize) > 0)) db.settings.chatAvatarSize = 36;
+    db.settings.chatAvatarSize = Math.max(20, Math.min(64, Math.round(Number(db.settings.chatAvatarSize))));
     var accMap = { rose: 'pink', lilac: 'purple', clay: 'sunset', ink: 'black-white' };
     if (accMap[db.settings.accent]) db.settings.accent = accMap[db.settings.accent];
 
     /* 历史数据里「我发的」动态挪到全局 myMoments，角色只留 Ta 自己发的 */
     if (!Array.isArray(db.myMoments)) db.myMoments = [];
     if (typeof db.myMomentsBg !== 'string') db.myMomentsBg = '';
+    if (!db.myMomentsBgView || typeof db.myMomentsBgView !== 'object') db.myMomentsBgView = null;
     if (typeof db.myMomentsSeenAt !== 'number') db.myMomentsSeenAt = 0;
     if (!Array.isArray(db.momentViews)) db.momentViews = [];
     if (!db.me || typeof db.me !== 'object') db.me = { name: '我', avatar: '' };
@@ -5675,6 +5725,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     dom.html.setAttribute('data-font', s.font || 'sans');
     dom.html.setAttribute('data-bubble', s.bubble || 'bubble');
     dom.html.style.setProperty('--fs', (s.fontSize || 16) + 'px');
+    dom.html.style.setProperty('--msg-avatar-them', Math.max(20, Math.min(64, Number(s.chatAvatarSize) || 36)) + 'px');
 
     /* 自由配色：预设色走 CSS，自定义色直接用变量覆盖 */
     if (s.accent === 'custom') {
@@ -5771,9 +5822,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       var members = (g.memberIds || []).map(charById).filter(Boolean);
       var totalPeople = members.length + 1;
       dom.partnerName.textContent = g.name || '群聊';
-      dom.partnerMeta.textContent = members.length
-        ? totalPeople + ' 人 · ' + ['我'].concat(members.map(function (c) { return c.name; })).slice(0, 3).join('、') + (totalPeople > 3 ? '…' : '')
-        : '还没有人加入';
+      dom.partnerMeta.textContent = members.length ? totalPeople + ' 人' : '还没有人加入';
       var fake = { name: g.name || '群', avatar: g.avatar || (members[0] ? members[0].avatar : '') };
       paintAvatar(dom.partnerAvatar, fake);
       paintAvatar(dom.typingAvatar, fake);
@@ -7660,6 +7709,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       sender: 'me',
       type: 'ask',
       text: entry.question,
+      askId: entry.id,
       ask: { question: entry.question, options: entry.options, mode: entry.mode },
       createdAt: Date.now(),
       status: 'sent',
@@ -7679,6 +7729,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         charId: null,
         type: 'ask-reply',
         text: labels ? '选了 ' + labels : '没有作答',
+        askId: entry.id,
         ask: {
           question: entry.question,
           options: entry.options,
@@ -7703,21 +7754,35 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         var nm = ch.name || '群成员';
         later(function () { groupTypingAdd(key, nm); }, Math.max(0, delay - 400));
         later(function () {
-          var picked = (db.partner && db.partner.id === ch.id) ? entry.picked : askPick(entry.options, entry.mode);
+          /* 群里每位成员独立随机作答，不受当前打开的窗口影响 */
+          var picked = askPick(entry.options, entry.mode);
           var reply = replyFor(picked);
           reply.charId = ch.id;
+          var gAsk = (g.asks || []).filter(function (x) { return x && x.id === entry.id; })[0];
+          if (!gAsk) {
+            g.asks = Array.isArray(g.asks) ? g.asks : [];
+            gAsk = {
+              id: entry.id, question: entry.question, options: entry.options,
+              mode: entry.mode, createdAt: entry.createdAt || Date.now(), answers: []
+            };
+            g.asks.unshift(gAsk);
+          }
+          gAsk.answers = Array.isArray(gAsk.answers) ? gAsk.answers : [];
+          if (!gAsk.answers.some(function (x) { return x.charId === ch.id; })) {
+            gAsk.answers.push({ charId: ch.id, picked: picked.slice(), createdAt: Date.now() });
+          }
           if (Array.isArray(ch.asks)) {
             if (!ch.asks.some(function (x) { return x.id === entry.id; })) {
               ch.asks.unshift({
                 id: entry.id, question: entry.question, options: entry.options,
-                mode: entry.mode, picked: picked.slice(), createdAt: entry.createdAt || Date.now()
+                mode: entry.mode, picked: picked.slice(), createdAt: entry.createdAt || Date.now(), groupId: g.id
               });
               ch.asks = ch.asks.slice(0, 30);
             }
           } else {
             ch.asks = [{
               id: entry.id, question: entry.question, options: entry.options,
-              mode: entry.mode, picked: picked.slice(), createdAt: entry.createdAt || Date.now()
+              mode: entry.mode, picked: picked.slice(), createdAt: entry.createdAt || Date.now(), groupId: g.id
             }];
           }
           g.messages.forEach(function (mm) {
@@ -9223,6 +9288,85 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return n;
   }
   function C() { return XY.model.active(state.db); }
+  /* 朋友圈的字卡池和聊天一样：公用字卡 + 该角色自己的字卡 */
+  function cardPool(ch) {
+    return XY.engine.buildPool({ commonLibrary: state.db.commonLibrary || [], library: ch.library || [] });
+  }
+
+  function coverView(target) {
+    if (target === 'me') {
+      return state.db.myMomentsBgView && typeof state.db.myMomentsBgView === 'object' ? state.db.myMomentsBgView : null;
+    }
+    var ch = byId(target);
+    return ch && ch.momentsBgView && typeof ch.momentsBgView === 'object' ? ch.momentsBgView : null;
+  }
+  function setCoverView(target, view) {
+    if (target === 'me') state.db.myMomentsBgView = view || null;
+    else {
+      var ch = byId(target);
+      if (ch) ch.momentsBgView = view || null;
+    }
+  }
+  function coverAspect() {
+    var el = dom.cover;
+    if (el && el.clientWidth && el.clientHeight) return el.clientWidth / el.clientHeight;
+    return 430 / 188;
+  }
+  function normalizeCoverView(view) {
+    var v = view || {};
+    var zoom = Number(v.zoom);
+    if (!isFinite(zoom) || zoom < 1) zoom = 1;
+    zoom = Math.min(3, zoom);
+    var x = Number(v.x), y = Number(v.y);
+    if (!isFinite(x)) x = 50;
+    if (!isFinite(y)) y = 50;
+    return {
+      x: Math.max(0, Math.min(100, x)),
+      y: Math.max(0, Math.min(100, y)),
+      zoom: zoom,
+      aspect: (Number(v.aspect) > 0 ? Number(v.aspect) : 0)
+    };
+  }
+  function imageAspect(data, done) {
+    var img = new Image();
+    img.onload = function () {
+      var a = img.naturalWidth / img.naturalHeight;
+      done(isFinite(a) && a > 0 ? a : 0);
+    };
+    img.onerror = function () { done(0); };
+    img.src = data;
+  }
+  function paintCoverSurface(el, data, view, overlay) {
+    if (!el) return;
+    if (!data) {
+      el.style.backgroundImage = '';
+      el.style.backgroundSize = '';
+      el.style.backgroundPosition = '';
+      el.style.backgroundRepeat = '';
+      return;
+    }
+    var R = (el.clientWidth && el.clientHeight) ? el.clientWidth / el.clientHeight : coverAspect();
+    var v = view ? normalizeCoverView(view) : null;
+    var size = 'cover';
+    var pos = 'center';
+    if (v && v.aspect > 0) {
+      var z = v.zoom;
+      size = v.aspect > R ? ('auto ' + Math.round(z * 100) + '%') : (Math.round(z * 100) + '% auto');
+      pos = v.x.toFixed(1) + '% ' + v.y.toFixed(1) + '%';
+    }
+    var url = 'url("' + String(data).replace(/"/g, '%22') + '")';
+    if (overlay) {
+      el.style.backgroundImage = 'linear-gradient(180deg, rgba(0,0,0,.08) 0%, rgba(0,0,0,.42) 100%), ' + url;
+      el.style.backgroundSize = 'cover, ' + size;
+      el.style.backgroundPosition = 'center, ' + pos;
+      el.style.backgroundRepeat = 'no-repeat, no-repeat';
+    } else {
+      el.style.backgroundImage = url;
+      el.style.backgroundSize = size;
+      el.style.backgroundPosition = pos;
+      el.style.backgroundRepeat = 'no-repeat';
+    }
+  }
   function save() { XY.store.saveSoon(state.db); }
   function byId(id) {
     var c = (state.db.characters || []).filter(function (x) { return x.id === id; })[0];
@@ -9236,7 +9380,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     (state.db.characters || []).forEach(function (ch) {
       if (!Array.isArray(ch.moments)) ch.moments = [];
       if (ch.moments.length) return;
-      var pool = XY.engine.buildPool({ library: ch.library || [] }).map(function (p) { return p.text; });
+      var pool = cardPool(ch).map(function (p) { return p.text; });
       if (!pool.length) return; /* 没有字卡就不凭空生成动态 */
       for (var i = 0; i < Math.min(2, pool.length); i++) {
         ch.moments.push({
@@ -9329,6 +9473,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if (e.target.closest && e.target.closest('#moments-avatar')) return;
       openCoverSheet();
     });
+    window.addEventListener('resize', function () { paintCover(); });
     var bgFile = document.getElementById('file-momentbg');
     if (bgFile) {
       bgFile.addEventListener('change', function (e) {
@@ -9389,29 +9534,49 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function coverOwnerInfo() {
     var mineMode = state.mode !== 'them';
     var owner = currentChar();
+    var target = mineMode ? 'me' : ((owner && owner.id) || 'me');
     return {
       mineMode: mineMode,
       owner: owner,
-      target: mineMode ? 'me' : ((owner && owner.id) || 'me'),
-      current: mineMode ? (state.db.myMomentsBg || '') : ((owner && owner.momentsBg) || '')
+      target: target,
+      current: mineMode ? (state.db.myMomentsBg || '') : ((owner && owner.momentsBg) || ''),
+      view: coverView(target)
     };
+  }
+
+  function paintCover() {
+    if (!dom.cover) return;
+    var info = coverOwnerInfo();
+    if (info.current) {
+      dom.cover.classList.add('moments-cover--custom');
+      paintCoverSurface(dom.cover, info.current, info.view, true);
+    } else {
+      dom.cover.classList.remove('moments-cover--custom');
+      paintCoverSurface(dom.cover, '', null, true);
+    }
   }
 
   function applyCoverFile(file) {
     var target = state.coverTarget;
     XY.toast('正在压缩图片…', 'info', 1200);
     XY.chat.compressImage(file, 1600, 0.8).then(function (data) {
-      if (target === 'me') {
-        state.db.myMomentsBg = data;
-      } else {
-        var ch = byId(target);
-        if (!ch) return;
-        ch.momentsBg = data;
-      }
-      save();
-      XY.panels.close();
-      render();
-      XY.toast('朋友圈背景换好了');
+      imageAspect(data, function (aspect) {
+        var view = { x: 50, y: 50, zoom: 1, aspect: aspect || 0 };
+        if (target === 'me') {
+          state.db.myMomentsBg = data;
+          state.db.myMomentsBgView = view;
+        } else {
+          var ch = byId(target);
+          if (!ch) return;
+          ch.momentsBg = data;
+          ch.momentsBgView = view;
+        }
+        save();
+        XY.panels.close();
+        paintCover();
+        XY.toast('背景换好了，可以拖动或缩放调整');
+        setTimeout(function () { if (XY.panels) openCoverSheet(); }, 80);
+      });
     }).catch(function () {
       XY.toast('这张图读不出来，换一张试试', 'warn', 3000);
     });
@@ -9420,38 +9585,165 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function openCoverSheet() {
     var info = coverOwnerInfo();
     state.coverTarget = info.target;
-    var wrap = el('div');
-    wrap.appendChild(el('p', 'empty-note', info.mineMode
-      ? '这张背景只用于「我的朋友圈」顶部，不会改动聊天背景和整体主题。'
-      : '这张背景只用于「' + ((info.owner && info.owner.name) || '梦角') + '」的朋友圈顶部，不影响其他角色。'));
-    if (info.current) {
-      var pv = el('div', 'moments-bg-preview');
-      pv.style.backgroundImage = 'url("' + info.current + '")';
-      wrap.appendChild(pv);
-    }
-    var up = el('button', 'btn btn--primary btn--block', '上传图片');
-    up.addEventListener('click', function () {
-      state.coverTarget = info.target;
-      document.getElementById('file-momentbg').click();
-    });
-    wrap.appendChild(up);
-    if (info.current) {
-      var clr = el('button', 'btn btn--block', '恢复主题背景');
-      clr.style.marginTop = '10px';
-      clr.addEventListener('click', function () {
-        if (info.target === 'me') state.db.myMomentsBg = '';
-        else {
-          var ch = byId(info.target);
-          if (ch) ch.momentsBg = '';
-        }
+
+    function showCoverSheet(view) {
+      var wrap = el('div');
+      wrap.appendChild(el('p', 'empty-note', info.mineMode
+        ? '这张背景只用于「我的朋友圈」顶部，不会改动聊天背景和整体主题。'
+        : '这张背景只用于「' + ((info.owner && info.owner.name) || '梦角') + '」的朋友圈顶部，不影响其他角色。'));
+
+      var preview = null;
+      if (info.current) {
+        preview = el('div', 'moments-bg-preview');
+        var R = coverAspect();
+        preview.style.aspectRatio = String(R);
+        preview.style.height = 'auto';
+        preview.style.touchAction = 'none';
+        preview.title = '按住图片拖动';
+        wrap.appendChild(preview);
+        wrap.appendChild(el('p', 'empty-note', '按住图片拖动位置，也可以用下面的滑块缩放。'));
+      }
+
+      function paintPreview() {
+        if (preview) paintCoverSurface(preview, info.current, view, true);
+      }
+
+      var sliders = null;
+      function syncControls() {
+        if (!sliders) return;
+        sliders.zoom.input.value = view.zoom;
+        sliders.zoom.out.textContent = view.zoom.toFixed(1) + '×';
+        sliders.x.input.value = view.x;
+        sliders.x.out.textContent = Math.round(view.x) + '%';
+        sliders.y.input.value = view.y;
+        sliders.y.out.textContent = Math.round(view.y) + '%';
+      }
+      function commit() {
+        view = normalizeCoverView(view);
+        setCoverView(info.target, view);
         save();
-        XY.panels.close();
-        render();
-        XY.toast('已恢复主题背景');
+        paintPreview();
+        paintCover();
+      }
+      function addSlider(label, min, max, step, getter, setter, fmt) {
+        var row = el('div', 'row');
+        var main = el('div', 'row__main');
+        main.appendChild(el('div', 'row__label', label));
+        row.appendChild(main);
+        var out = el('div', 'row__value', fmt(getter()));
+        row.appendChild(out);
+        wrap.appendChild(row);
+        var input = el('input', 'range');
+        input.type = 'range';
+        input.min = min; input.max = max; input.step = step; input.value = getter();
+        input.style.marginBottom = '12px';
+        input.addEventListener('input', function () {
+          var v = Number(input.value);
+          setter(v);
+          out.textContent = fmt(v);
+          commit();
+        });
+        wrap.appendChild(input);
+        return { input: input, out: out };
+      }
+
+      if (info.current) {
+        sliders = {
+          zoom: addSlider('缩放', 1, 3, 0.05, function () { return view.zoom; },
+            function (v) { view.zoom = v; }, function (v) { return v.toFixed(1) + '×'; }),
+          x: addSlider('左右', 0, 100, 1, function () { return view.x; },
+            function (v) { view.x = v; }, function (v) { return Math.round(v) + '%'; }),
+          y: addSlider('上下', 0, 100, 1, function () { return view.y; },
+            function (v) { view.y = v; }, function (v) { return Math.round(v) + '%'; })
+        };
+
+        /* 直接拖动预览图，跟滑块效果一致 */
+        var drag = null;
+        preview.addEventListener('pointerdown', function (e) {
+          drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+          try { preview.setPointerCapture(e.pointerId); } catch (err) {}
+          preview.style.cursor = 'grabbing';
+          e.preventDefault();
+        });
+        preview.addEventListener('pointermove', function (e) {
+          if (!drag) return;
+          var W = preview.clientWidth, H = preview.clientHeight;
+          if (!W || !H) return;
+          var R = W / H;
+          var A = view.aspect > 0 ? view.aspect : 1;
+          var z = view.zoom;
+          var imgW, imgH;
+          if (A > R) {
+            imgH = H * z;
+            imgW = A * imgH;
+          } else {
+            imgW = W * z;
+            imgH = imgW / A;
+          }
+          var availX = imgW - W;
+          var availY = imgH - H;
+          if (availX > 0) view.x = drag.vx - (e.clientX - drag.x) * 100 / availX;
+          if (availY > 0) view.y = drag.vy - (e.clientY - drag.y) * 100 / availY;
+          if (availX <= 0) view.x = drag.vx;
+          if (availY <= 0) view.y = drag.vy;
+          view = normalizeCoverView(view);
+          syncControls();
+          commit();
+        });
+        ['pointerup', 'pointercancel'].forEach(function (ev) {
+          preview.addEventListener(ev, function () {
+            drag = null;
+            preview.style.cursor = '';
+          });
+        });
+        preview.style.cursor = 'grab';
+      }
+
+      var up = el('button', 'btn btn--primary btn--block', '上传图片');
+      up.addEventListener('click', function () {
+        state.coverTarget = info.target;
+        document.getElementById('file-momentbg').click();
       });
-      wrap.appendChild(clr);
+      wrap.appendChild(up);
+      if (info.current) {
+        var clr = el('button', 'btn btn--block', '恢复主题背景');
+        clr.style.marginTop = '10px';
+        clr.addEventListener('click', function () {
+          if (info.target === 'me') {
+            state.db.myMomentsBg = '';
+            state.db.myMomentsBgView = null;
+          } else {
+            var ch = byId(info.target);
+            if (ch) {
+              ch.momentsBg = '';
+              ch.momentsBgView = null;
+            }
+          }
+          save();
+          XY.panels.close();
+          paintCover();
+          XY.toast('已恢复主题背景');
+        });
+        wrap.appendChild(clr);
+      }
+      XY.panels.customSheet('朋友圈背景', wrap);
+      requestAnimationFrame(function () {
+        paintPreview();
+        syncControls();
+      });
     }
-    XY.panels.customSheet('朋友圈背景', wrap);
+
+    if (info.current && (!info.view || !(Number(info.view.aspect) > 0))) {
+      imageAspect(info.current, function (aspect) {
+        var view = normalizeCoverView(info.view || { x: 50, y: 50, zoom: 1, aspect: 0 });
+        if (aspect > 0) view.aspect = aspect;
+        setCoverView(info.target, view);
+        save();
+        showCoverSheet(view);
+      });
+      return;
+    }
+    showCoverSheet(normalizeCoverView(info.view || { x: 50, y: 50, zoom: 1, aspect: 0 }));
   }
 
   function toggleLike(id) {
@@ -9700,16 +9992,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function render() {
     var mineMode = state.mode !== 'them';
     var owner = currentChar();
-    var cover = mineMode ? (state.db.myMomentsBg || '') : ((owner && owner.momentsBg) || '');
-    if (dom.cover) {
-      if (cover) {
-        dom.cover.classList.add('moments-cover--custom');
-        dom.cover.style.backgroundImage = 'linear-gradient(180deg, rgba(0,0,0,.08) 0%, rgba(0,0,0,.42) 100%), url("' + cover + '")';
-      } else {
-        dom.cover.classList.remove('moments-cover--custom');
-        dom.cover.style.backgroundImage = '';
-      }
-    }
+    paintCover();
 
     paint(dom.avatar, mineMode ? (state.db.me.avatar || '') : (owner.avatar || ''), mineMode ? (state.db.me.name || '我') : (owner.name || '梦角'));
     dom.name.textContent = mineMode ? (state.db.me.name || '我') : (owner.name || '梦角');
@@ -9745,8 +10028,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       entries.forEach(function (en) { dom.feed.appendChild(postNode(en)); });
     }
 
-    if (owner) owner.momentsSeenAt = Date.now();
-    state.db.myMomentsSeenAt = Date.now();
+    var seenAt = Date.now();
+    if (mineMode) {
+      /* 「我的朋友圈」会汇总所有角色的动态，看完这一页就等于全部看过了 */
+      (state.db.characters || []).forEach(function (ch) { ch.momentsSeenAt = seenAt; });
+      state.db.myMomentsSeenAt = seenAt;
+      save();
+    } else if (owner) {
+      owner.momentsSeenAt = seenAt;
+      save();
+    }
     if (XY.app && XY.app.refreshBadges) XY.app.refreshBadges();
   }
 
@@ -9902,7 +10193,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var post = findMoment(postId);
     if (!post) return false;
     post.comments = post.comments || [];
-    var pool = XY.engine.buildPool({ library: ch.library || [] });
+    var pool = cardPool(ch);
     var entry = { who: 'them', charId: ch.id, at: Date.now(), follow: !!follow };
 
     /* 只有表情图或字卡能作为评论；都没有就不硬凑 */
@@ -9943,7 +10234,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       state.db.momentViews = state.db.momentViews || [];
       state.db.momentViews.push({ postId: postId, charId: ch.id, at: Date.now() });
       state.db.momentViews = state.db.momentViews.slice(-400);
-      var pool = XY.engine.buildPool({ library: ch.library || [] });
+      var pool = cardPool(ch);
       var entry = {
         who: 'them',
         charId: ch.id,
@@ -9989,7 +10280,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if (now < ch.nextMomentAt) return;
       ch.nextMomentAt = now + momentGap();
       changed = true;
-      var pool = XY.engine.buildPool({ library: ch.library || [] });
+      var pool = cardPool(ch);
       if (!pool.length) return;
       ch.moments = ch.moments || [];
       var pick = pool[Math.floor(Math.random() * pool.length)];
@@ -10843,7 +11134,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     s3.appendChild(c3);
 
     root.appendChild(s1); root.appendChild(s2); root.appendChild(s3);
-    var note = el('p', 'empty-note', '改动即时生效，不需要保存。');
+    var note = el('p', 'empty-note', '改动即时生效，不需要保存。每个角色的回复节奏、字卡和「定时自动消息」互相独立；新建角色默认不会继承当前角色已开启的定时开关。');
     root.appendChild(note);
     return { title: '聊天设置', el: root };
   }
@@ -11552,6 +11843,94 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var db = state.db;
     var char = XY.model.active(db);
     char.asks = Array.isArray(char.asks) ? char.asks : [];
+    var group = (XY.chat && XY.chat.currentGroup) ? XY.chat.currentGroup() : null;
+    var members = group ? (group.memberIds || []).map(function (id) {
+      return (db.characters || []).filter(function (c) { return c.id === id; })[0];
+    }).filter(Boolean) : [];
+    var groupResultId = null;
+    var groupRefreshTimer = null;
+
+    /* 旧版群提问只记在成员各自的 asks 里：同一个问题 id 出现在多个成员身上就认成群提问 */
+    function ensureGroupAsks() {
+      if (!group) return;
+      if (!Array.isArray(group.asks)) group.asks = [];
+      var known = {};
+      group.asks.forEach(function (a) { if (a && a.id) known[a.id] = true; });
+      var byId = {};
+      members.forEach(function (m) {
+        (m.asks || []).forEach(function (e) {
+          if (!e || !e.id) return;
+          if (!byId[e.id]) {
+            byId[e.id] = {
+              id: e.id, question: e.question || '', options: Array.isArray(e.options) ? e.options : [],
+              mode: e.mode === 'multi' ? 'multi' : 'single', createdAt: Number(e.createdAt) || 0, answers: []
+            };
+          }
+          byId[e.id].answers.push({
+            charId: m.id, picked: Array.isArray(e.picked) ? e.picked.slice() : [], createdAt: Number(e.createdAt) || 0
+          });
+        });
+      });
+      var added = false;
+      Object.keys(byId).forEach(function (id) {
+        if (known[id]) return;
+        var item = byId[id];
+        if (members.length > 1 && item.answers.length < 2) return;
+        group.asks.push(item);
+        added = true;
+      });
+      group.asks.sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+      group.asks = group.asks.slice(0, 30);
+      if (added) save();
+    }
+
+    function pickedLabels(item, picked) {
+      return (picked || []).map(function (i) {
+        var o = (item.options || [])[i];
+        return o ? o.label : '';
+      }).filter(Boolean).join('、');
+    }
+
+    function showGroupResult(item) {
+      if (!item) return;
+      groupResultId = item.id;
+      resultBox.innerHTML = '';
+      var box = el('div', 'ask-result');
+      box.appendChild(el('div', 'ask-result__q', item.question || ''));
+      var answers = Array.isArray(item.answers) ? item.answers : [];
+      members.forEach(function (m) {
+        var ans = answers.filter(function (a) { return a && a.charId === m.id; })[0];
+        var text = ans ? (pickedLabels(item, ans.picked) || '没有作答') : '等待回答';
+        box.appendChild(el('div', 'ask-result__sum', (m.name || '成员') + '：' + text));
+      });
+      var done = answers.filter(function (a) {
+        return members.some(function (m) { return m.id === a.charId; });
+      }).length;
+      if (members.length) box.appendChild(el('div', 'ask-result__sum', '已答 ' + done + '/' + members.length + ' 人'));
+      resultBox.appendChild(box);
+    }
+
+    function startGroupRefresh() {
+      if (!group || groupRefreshTimer) return;
+      var startedAt = Date.now();
+      groupRefreshTimer = setInterval(function () {
+        if (!resultBox.isConnected) {
+          clearInterval(groupRefreshTimer);
+          groupRefreshTimer = null;
+          return;
+        }
+        if (Date.now() - startedAt > 20000) {
+          clearInterval(groupRefreshTimer);
+          groupRefreshTimer = null;
+          return;
+        }
+        ensureGroupAsks();
+        var item = (group.asks || []).filter(function (x) { return x && x.id === groupResultId; })[0];
+        if (item) showGroupResult(item);
+        renderHistory();
+      }, 1200);
+    }
+
     var root = el('div');
     var optionTexts = ['', '', '', ''];
     var mode = 'single';
@@ -11616,7 +11995,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       { label: '多选', value: 'multi' }
     ], mode, function (v) { mode = v; }));
 
-    var askBtn = el('button', 'btn btn--primary btn--block', '让梦角回答');
+    var askBtn = el('button', 'btn btn--primary btn--block', group ? '让群成员回答' : '让梦角回答');
     askBtn.style.marginTop = '14px';
     c1.appendChild(askBtn);
     c1.appendChild(resultBox);
@@ -11649,18 +12028,35 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if (!q) { XY.toast('先写下问题', 'warn'); return; }
       if (filled.length < 2) { XY.toast('至少写两个选项', 'warn'); return; }
 
-      var picked = XY.chat && XY.chat.askPick ? XY.chat.askPick(filled, mode) : [0];
-      if (!picked.length) picked = [Math.floor(Math.random() * filled.length)];
-      picked.sort(function (a, b) { return a - b; });
-
       var entry = {
         id: XY.util.uid('a'),
         question: q,
         options: filled,
         mode: mode,
-        picked: picked,
+        picked: [],
         createdAt: Date.now()
       };
+
+      if (group) {
+        entry.groupId = group.id;
+        if (!Array.isArray(group.asks)) group.asks = [];
+        group.asks.unshift({
+          id: entry.id, question: q, options: filled, mode: mode,
+          createdAt: entry.createdAt, answers: []
+        });
+        group.asks = group.asks.slice(0, 30);
+        save();
+        showGroupResult(group.asks[0]);
+        renderHistory();
+        if (XY.chat && XY.chat.postAsk) XY.chat.postAsk(entry);
+        startGroupRefresh();
+        return;
+      }
+
+      var picked = XY.chat && XY.chat.askPick ? XY.chat.askPick(filled, mode) : [0];
+      if (!picked.length) picked = [Math.floor(Math.random() * filled.length)];
+      picked.sort(function (a, b) { return a - b; });
+      entry.picked = picked;
       char.asks.unshift(entry);
       char.asks = char.asks.slice(0, 30);
       save();
@@ -11678,6 +12074,26 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     function renderHistory() {
       hist.innerHTML = '';
+      if (group) {
+        ensureGroupAsks();
+        if (!group.asks.length) {
+          hist.appendChild(el('p', 'empty-note', '还没有群提问。'));
+          return;
+        }
+        group.asks.slice(0, 6).forEach(function (e) {
+          var row = el('div', 'row row--tap');
+          var m = el('div', 'row__main');
+          m.appendChild(el('div', 'row__label', e.question));
+          var done = (e.answers || []).filter(function (a) {
+            return members.some(function (mem) { return mem.id === a.charId; });
+          }).length;
+          m.appendChild(el('div', 'row__hint', '已答 ' + done + '/' + members.length + ' 人 · 每位成员各自作答'));
+          row.appendChild(m);
+          row.addEventListener('click', function () { showGroupResult(e); });
+          hist.appendChild(row);
+        });
+        return;
+      }
       if (!char.asks.length) {
         hist.appendChild(el('p', 'empty-note', '还没有问过。'));
         return;
@@ -11696,7 +12112,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     renderHistory();
 
-    return { title: '提问', el: root };
+    return { title: group ? '群聊提问' : '提问', el: root };
   }
 
   /* ---------- 今日公告 ---------- */
@@ -12456,6 +12872,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     ], s.font, function (v) { s.font = v; save(); XY.chat.applyTheme(); }));
     c3.appendChild(rangeRow('字号', '消息文字的大小', s.fontSize, 13, 21, 1,
       function (v) { return v + 'px'; }, function (v) { s.fontSize = v; save(); XY.chat.applyTheme(); }));
+    c3.appendChild(rangeRow('梦角头像大小', '聊天里每条梦角消息左侧的头像；连发也会显示', Number(s.chatAvatarSize) || 36, 20, 64, 1,
+      function (v) { return v + 'px'; }, function (v) { s.chatAvatarSize = v; save(); XY.chat.applyTheme(); }));
     c3.appendChild(segRow('气泡', [
       { label: '圆润', value: 'bubble' }, { label: '柔和', value: 'soft' }, { label: '硬朗', value: 'sharp' }
     ], s.bubble, function (v) { s.bubble = v; save(); XY.chat.applyTheme(); }));
@@ -15396,7 +15814,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     {
       title: '梦角的头像',
       target: '#partner-avatar',
-      html: '点一下可以直接换头像；双击头像会打开「拍一拍」动作菜单。发出去的拍一拍会居中显示，并带上拍一拍符号。',
+      html: '点一下可以直接换头像；双击头像会打开「拍一拍」动作菜单。发出去的拍一拍会居中显示，并带上拍一拍符号。聊天里梦角发出的每条消息（包括连发）都会显示头像，大小可在「设置与数据 → 外观设置 → 梦角头像大小」里调。',
       pos: 'bottom',
       before: toChat
     },
@@ -15416,7 +15834,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     },
     {
       title: '消息未读与通知',
-      html: '收到的新消息会在会话列表和底部「传讯」显示红色数字未读；打开对应聊天后会清除。<br>点系统通知栏里的新消息通知，会直接跳到对应梦角的对话。',
+      html: '收到的新消息会在会话列表和底部「传讯」显示红色数字未读；打开对应聊天后会清除。<br>点系统通知栏里的新消息通知，会直接跳到对应梦角的对话。<br>长按会话列表里的角色会话可以置顶，置顶后排在列表最上方并显示图钉。',
       center: true,
       before: function () { if (XY.app) XY.app.show('chats'); }
     },
@@ -15930,12 +16348,38 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return String(body).replace(/\s+/g, ' ');
   }
 
+  function openPinSheet(ch) {
+    var wrap = document.createElement('div');
+    var p = document.createElement('p');
+    p.className = 'empty-note';
+    p.textContent = ch.pinned
+      ? '取消「' + (ch.name || '梦角') + '」的置顶？'
+      : '把「' + (ch.name || '梦角') + '」置顶到会话列表最上方？';
+    wrap.appendChild(p);
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'btn btn--primary btn--block';
+    ok.textContent = ch.pinned ? '取消置顶' : '置顶会话';
+    ok.addEventListener('click', function () {
+      ch.pinned = !ch.pinned;
+      XY.store.saveSoon(db);
+      XY.panels.close();
+      renderChatList();
+      XY.toast(ch.pinned ? '已置顶' : '已取消置顶');
+    });
+    wrap.appendChild(ok);
+    XY.panels.customSheet('会话置顶', wrap);
+  }
+
   function renderChatList() {
     var box = document.getElementById('chat-list');
     if (!box) return;
     box.innerHTML = '';
 
-    var chars = db.characters.slice().sort(function (a, b) { return lastActivity(b) - lastActivity(a); });
+    var chars = db.characters.slice().sort(function (a, b) {
+      if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+      return lastActivity(b) - lastActivity(a);
+    });
     if (!chars.length) {
       var empty = document.createElement('p');
       empty.className = 'view__foot';
@@ -15962,10 +16406,20 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
       var body = document.createElement('div');
       body.className = 'chat-row__body';
+      var title = document.createElement('div');
+      title.className = 'chat-row__title';
       var name = document.createElement('div');
       name.className = 'chat-row__name';
       name.textContent = ch.name || '梦角';
-      body.appendChild(name);
+      title.appendChild(name);
+      if (ch.pinned) {
+        var pin = document.createElement('span');
+        pin.className = 'chat-row__pin';
+        pin.title = '已置顶';
+        pin.innerHTML = '<svg class="ico"><use href="#i-pin"/></svg>';
+        title.appendChild(pin);
+      }
+      body.appendChild(title);
       var prev = document.createElement('div');
       prev.className = 'chat-row__preview';
       prev.textContent = previewOf(ch);
@@ -15984,7 +16438,38 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       addChatBadge(meta, ch);
       row.appendChild(meta);
 
-      row.addEventListener('click', function () { openChat(ch.id); });
+      var pressTimer = null;
+      var longPressed = false;
+      var pinOpen = false;
+      function requestPin() {
+        if (pinOpen) return;
+        pinOpen = true;
+        longPressed = true;
+        openPinSheet(ch);
+        setTimeout(function () { pinOpen = false; }, 700);
+      }
+      row.title = '长按置顶';
+      row.addEventListener('pointerdown', function () {
+        longPressed = false;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(requestPin, 600);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+        row.addEventListener(ev, function () { clearTimeout(pressTimer); });
+      });
+      row.addEventListener('click', function (e) {
+        if (longPressed) {
+          longPressed = false;
+          e.preventDefault();
+          return;
+        }
+        openChat(ch.id);
+      });
+      row.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        clearTimeout(pressTimer);
+        requestPin();
+      });
       box.appendChild(row);
     });
 
