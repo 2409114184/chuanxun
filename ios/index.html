@@ -269,10 +269,19 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
   box-shadow: none !important;
 }
 .avatar--sm { width: 30px; height: 30px; font-size: 12px; }
+.avatar--md { width: 48px; height: 48px; font-size: 17px; }
 .avatar--lg { width: 64px; height: 64px; font-size: 22px; }
 .avatar--xl { width: 84px; height: 84px; font-size: 30px; }
 
 .who { flex: 1; min-width: 0; }
+.who__count {
+  margin-left: 6px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .5px;
+  color: var(--ink-3);
+}
 .who__name {
   display: flex;
   align-items: center;
@@ -415,6 +424,11 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
   font-size: calc(var(--msg-avatar-them, 36px) * .38);
   opacity: 1;
 }
+.msg--mine .msg__avatar {
+  width: var(--msg-avatar-them, 36px);
+  height: var(--msg-avatar-them, 36px);
+  font-size: calc(var(--msg-avatar-them, 36px) * .38);
+}
 
 .msg__body {
   display: flex;
@@ -427,6 +441,8 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
 
 .bubble {
   position: relative;
+  max-width: 100%;
+  min-width: 0;
   padding: 9px 13px;
   border-radius: var(--radius);
   font-family: var(--font-message);
@@ -548,11 +564,10 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
 }
 
 .quote-in {
-  display: flex;
-  align-items: center;
-  gap: 3px;
+  display: block;
   width: 100%;
   max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   margin: -1px 0 7px;
   padding: 5px 9px;
@@ -561,28 +576,24 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
   background: rgba(var(--accent-rgb), .07);
   font-family: var(--font-ui);
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.45;
   color: inherit;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
   overflow: hidden;
   cursor: pointer;
 }
 .quote-in__who {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 50%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: inline;
+  max-width: none;
+  white-space: normal;
   font-weight: 600;
   opacity: .9;
 }
 .quote-in__text {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: inline;
+  white-space: normal;
   opacity: .78;
 }
 .msg--mine .quote-in { background: rgba(255, 255, 255, .14); border-left-color: rgba(255, 255, 255, .45); }
@@ -920,6 +931,40 @@ button.avatar:focus, button.avatar:focus-visible, button.avatar:active,
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+.tray__tools {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px 0 4px;
+}
+.tray__tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  padding: 4px 2px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 9.5px;
+  line-height: 1.2;
+  transition: border-color .16s, color .16s, background .16s;
+}
+.tray__tool:hover { border-color: var(--accent-line); color: var(--accent); background: var(--paper-2); }
+.tray__tool:active { transform: scale(.96); }
+.tray__tool .ico { width: 20px; height: 20px; flex: none; stroke-width: 1.7; }
+.tray__tool-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tray__emoji {
   width: 40px;
@@ -1835,6 +1880,31 @@ textarea.input { min-height: 88px; resize: vertical; line-height: 1.6; font-fami
 .mood-opt__label { font-size: 10.5px; color: var(--ink-3); }
 .mood-opt[aria-pressed="true"] { border-color: currentColor; background: var(--paper-2); }
 
+/* 收藏 */
+.favorite-tabs { display: flex; width: 100%; margin-bottom: 4px; }
+.favorite-tabs button { flex: 1; }
+.favorite-hit {
+  display: block;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.favorite-hit:last-child { border-bottom: 0; }
+.favorite-hit__text {
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.favorite-hit__meta { margin-top: 5px; font-size: 10.5px; color: var(--ink-3); }
+
 /* 纪念日 */
 .day-item {
   display: flex;
@@ -1844,8 +1914,17 @@ textarea.input { min-height: 88px; resize: vertical; line-height: 1.6; font-fami
   border-bottom: 1px solid var(--line);
 }
 .day-item:last-child { border-bottom: 0; }
+.day-item--tap { cursor: pointer; }
 .day-item__num { font-family: var(--font-serif); font-size: 22px; color: var(--accent); min-width: 46px; text-align: center; line-height: 1; }
 .day-item__num small { display: block; font-family: var(--font-ui); font-size: 9px; color: var(--ink-3); letter-spacing: 1px; margin-top: 4px; }
+.day-item__note {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 /* 数据 */
 .storage-bar { height: 7px; border-radius: 99px; background: var(--paper-2); overflow: hidden; margin: 10px 0 6px; border: 1px solid var(--line); }
@@ -2572,6 +2651,41 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
   line-height: 1.75;
 }
 .moment__comment b { color: var(--accent); font-weight: 600; }
+.moment__reply {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.moment__reply:hover { color: var(--accent); }
+.moment__replybar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+}
+.moment__replybar-x {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
 .moment__views {
   margin-left: auto;
   border: 0;
@@ -2763,7 +2877,49 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
   text-align: center; font-size: 11px; color: var(--ink-3); letter-spacing: 2px;
 }
 
-/* ---------- 今日公告 ---------- */
+/* ---------- 查找聊天记录 ---------- */
+.chat-search { padding-bottom: 8px; }
+.chat-search__input { width: 100%; }
+.chat-search__label {
+  margin-top: 14px;
+  font-size: 10.5px;
+  color: var(--ink-3);
+  letter-spacing: 1px;
+}
+.chat-search__datebar { display: flex; gap: 8px; margin-top: 6px; }
+.chat-search__date { flex: 1; min-width: 0; }
+.chat-search__count { margin-top: 12px; min-height: 15px; font-size: 10.5px; color: var(--ink-3); }
+.chat-search__results { margin-top: 2px; }
+.chat-search__hit {
+  display: block;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chat-search__hit:last-child { border-bottom: 0; }
+.chat-search__meta { font-size: 10.5px; color: var(--ink-3); }
+.chat-search__text {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-search__text mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: rgba(var(--accent-rgb), .18);
+  color: var(--ink);
+}
+
+/* ---------- 对方今日状态 ---------- */
 .daily {
   border-radius: 18px;
   overflow: hidden;
@@ -2771,44 +2927,200 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
   border: 1px solid var(--line);
   box-shadow: var(--shadow-soft);
 }
-.daily__cover {
-  padding: 26px 20px 20px;
-  text-align: center;
-  background:
-    linear-gradient(160deg, rgba(var(--accent-rgb), .26), rgba(var(--accent-rgb), .05) 60%, transparent);
+.daily__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px 12px;
+  background: linear-gradient(160deg, rgba(var(--accent-rgb), .22), rgba(var(--accent-rgb), .03) 70%, transparent);
 }
-.daily__kicker { font-size: 9px; letter-spacing: 4px; color: var(--ink-3); text-transform: uppercase; }
-.daily__title {
-  margin: 10px 0 8px;
+.daily__avatar { flex: none; box-shadow: 0 2px 8px rgba(var(--accent-rgb), .18); }
+.daily__who { flex: 1; min-width: 0; }
+.daily__name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
   font-family: var(--font-serif);
-  font-size: 34px;
-  letter-spacing: 9px;
-  text-indent: 9px;
+  font-size: 19px;
   color: var(--ink);
 }
-.daily__date { font-size: 10.5px; color: var(--ink-3); letter-spacing: 2px; }
-.daily__body { padding: 16px; }
-.daily__mood {
-  display: flex; align-items: center; gap: 13px;
-  padding: 14px;
+.daily__title {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+.daily__meta {
+  margin-top: 4px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  letter-spacing: .2px;
+  overflow-wrap: anywhere;
+}
+.daily__moodbadge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+.daily__mark { font-size: 18px; line-height: 1; }
+.daily__moodlabel { font-size: 12.5px; letter-spacing: 1px; }
+.daily__festival-text {
+  margin: 0 18px 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.daily__status {
+  margin: 0 18px 16px;
+  padding: 14px 15px;
   border-radius: 14px;
   background: var(--paper-2);
   border: 1px solid var(--line);
 }
-.daily__mark { font-size: 27px; line-height: 1; }
-.daily__moodlabel { font-size: 14px; letter-spacing: 1px; }
-.daily__hint { margin-top: 3px; font-size: 10.5px; color: var(--ink-3); }
-.daily__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-.daily__card {
-  min-height: 88px;
-  padding: 14px;
-  border-radius: 14px;
-  background: var(--paper-2);
-  border: 1px solid var(--line);
+.daily__status-k { font-size: 9.5px; color: var(--ink-3); letter-spacing: 1px; }
+.daily__status-v {
+  margin-top: 8px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
-.daily__k { font-size: 9.5px; color: var(--ink-3); letter-spacing: 1px; }
-.daily__v { margin-top: 8px; font-family: var(--font-serif); font-size: 15px; line-height: 1.55; }
-.daily__footer-note { margin-top: 12px; text-align: center; font-size: 10.5px; color: var(--ink-3); }
+.daily__status-v--long { font-size: 14.5px; line-height: 1.75; }
+
+/* 今日状态小窗 */
+.daily-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+}
+.daily-modal__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 20, 26, .36);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.daily-modal__shell {
+  position: relative;
+  z-index: 1;
+  width: min(360px, calc(100vw - 36px));
+  padding: 2px;
+  border-radius: 24px;
+  background: var(--line);
+  box-shadow: 0 26px 70px rgba(32, 24, 20, .30);
+  overflow: hidden;
+}
+.daily-modal__shell::before {
+  content: '';
+  position: absolute;
+  inset: -120%;
+  opacity: 0;
+  pointer-events: none;
+  background: conic-gradient(from 0deg,
+    transparent 0deg 130deg,
+    rgba(var(--accent-rgb), .16) 145deg,
+    rgba(var(--accent-rgb), .95) 158deg,
+    rgba(255, 255, 255, .98) 166deg,
+    rgba(249, 219, 211, .98) 174deg,
+    rgba(var(--accent-rgb), .95) 182deg,
+    rgba(var(--accent-rgb), .16) 195deg,
+    transparent 210deg 360deg);
+}
+.daily-modal--flow .daily-modal__shell::before {
+  opacity: 1;
+  animation: daily-spin 4.2s linear infinite;
+}
+.daily-modal--flow .daily-modal__shell {
+  box-shadow: 0 0 30px rgba(var(--accent-rgb), .24), 0 26px 70px rgba(32, 24, 20, .30);
+}
+.daily-modal__fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+.daily-modal__card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: calc(100vh - 52px);
+  overflow-y: auto;
+  padding: 14px 18px 18px;
+  border-radius: 22px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  animation: daily-modal-in .22s ease both;
+}
+.daily-modal__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0 8px;
+}
+.daily-modal__title {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--ink);
+}
+.daily-modal__close {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.daily-modal__close:active { background: var(--paper-2); }
+.daily-modal__card .daily {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.daily-modal__card .daily__head {
+  padding: 4px 0 12px;
+  background: linear-gradient(160deg, rgba(var(--accent-rgb), .12), transparent 80%);
+}
+.daily-modal__card .daily__festival-text { margin: 0 0 10px; }
+.daily-modal__card .daily__status { margin: 0; }
+@keyframes daily-modal-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes daily-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daily-modal--flow .daily-modal__shell::before { animation: none; }
+  .daily-modal__card { animation: none; }
+}
 
 /* ---------- 视频通话 ---------- */
 .call {
@@ -3154,6 +3466,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-layer" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
     <symbol id="i-news" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 12.5h8M8 16h5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.6 15.6 4.4 4.4"/></symbol>
     <symbol id="i-hangup" viewBox="0 0 24 24"><path d="M4.5 14.2c4-3.4 11-3.4 15 0l-2.2 2.7-2.7-1.8a7.2 7.2 0 0 0-5.2 0l-2.7 1.8-2.2-2.7Z"/></symbol>
   </defs>
 </svg>
@@ -3195,8 +3508,8 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
             <span class="topbar__me-status" id="top-me-status"></span>
           </button>
           <div class="top-actions">
-            <button class="icon-btn" data-action="daily" aria-label="对方今日状态"><svg class="ico"><use href="#i-news"/></svg></button>
-            <button class="icon-btn" data-action="appearance" aria-label="外观"><svg class="ico"><use href="#i-palette"/></svg></button>
+            <button class="icon-btn" data-action="daily" aria-label="对方今日状态" title="对方今日状态"><svg class="ico"><use href="#i-news"/></svg></button>
+            <button class="icon-btn" data-action="appearance" aria-label="外观与头像大小" title="外观与头像大小"><svg class="ico"><use href="#i-palette"/></svg></button>
           </div>
         </header>
 
@@ -3240,7 +3553,6 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
         <header class="nav-bar"><h1 class="nav-bar__title">发现</h1></header>
         <div class="view__scroll">
           <div class="group-card" id="discover-list"></div>
-          <p class="view__foot">长按任意一项可以编辑；显示哪些、顺序也可以在设置里改。</p>
         </div>
       </section>
 
@@ -3264,6 +3576,12 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
               <span class="list-row__label">个人资料</span>
               <svg class="ico list-row__chev"><use href="#i-chevron-right"/></svg>
             </button>
+            <button class="list-row" data-open="favorites">
+              <span class="list-row__icon"><svg class="ico"><use href="#i-star"/></svg></span>
+              <span class="list-row__label">收藏</span>
+              <span class="list-row__hint">我收藏的 / 梦角收藏的</span>
+              <svg class="ico list-row__chev"><use href="#i-chevron-right"/></svg>
+            </button>
             <button class="list-row" data-open="wallet">
               <span class="list-row__icon"><svg class="ico"><use href="#i-coin"/></svg></span>
               <span class="list-row__label">我的资产</span>
@@ -3283,8 +3601,6 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
               <svg class="ico list-row__chev"><use href="#i-chevron-right"/></svg>
             </button>
           </div>
-
-          <p class="view__foot">传讯 · 本地运行，数据只存在这台设备</p>
         </div>
       </section>
 
@@ -3318,6 +3634,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
       </button>
       <button class="tabbar__item" data-view="discover" aria-pressed="false">
         <svg class="ico"><use href="#i-compass"/></svg><span>发现</span>
+        <span class="tabbar__badge" id="discover-tab-badge" hidden></span>
       </button>
       <button class="tabbar__item" data-view="me" aria-pressed="false">
         <svg class="ico"><use href="#i-person"/></svg><span>我</span>
@@ -3497,6 +3814,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   /* ---------- 面板用文案 ---------- */
   XY.MENU = [
+    { action: 'favorites', icon: 'i-star',  name: '收藏',     hint: '我收藏的 / 梦角收藏的' },
     { action: 'wallet', icon: 'i-coin',     name: '资产',     hint: '资产日历与流水' },
     { action: 'characters', icon: 'i-users',  name: '角色',     hint: '换一个人聊' },
     { action: 'library', icon: 'i-book',     name: '字卡库',   hint: '梦角会说的话' },
@@ -3558,6 +3876,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     [12, 31, '跨年夜', '🎆', 'NEW YEAR EVE', '再见这一年，你是我最好的收获。']
   ].map(function (a) { return { m: a[0], d: a[1], name: a[2], emoji: a[3], label: a[4], note: a[5] }; });
 
+  /* 每个节日的今日状态特效。 */
+  XY.FESTIVAL_EFFECTS = {
+    '元旦': 'fireworks',
+    '除夕': 'fireworks',
+    '春节': 'fireworks',
+    '元宵节': 'lanterns',
+    '情人节': 'hearts',
+    '520': 'hearts',
+    '儿童节': 'balloons',
+    '端午节': 'dragonboat',
+    '七夕节': 'hearts',
+    '中秋节': 'moon',
+    '国庆节': 'fireworks',
+    '平安夜': 'christmas',
+    '圣诞节': 'christmas',
+    '跨年夜': 'fireworks'
+  };
+
 })(window.XY = window.XY || {});
 
 </script>
@@ -3573,6 +3909,750 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   XY.SEED_STATUS_GROUPS = [{"name":"欲望状态","items":["想操你","晨勃想操姣姣","想姣姣自慰中","想摸姣姣奶","想吃姣姣小穴","想被姣姣坐脸","想姣姣给我口","想一起看Ao3","想一起看小黄片"]},{"name":"出行状态","items":["在出差✈","在车上🚄","在车上🚗","在开车🏍","高速上🛣","在旅行🏞","坐缆车🚠","外出交友中🤝"]},{"name":"天气状态","items":["在下雨🌧","出太阳☀","太阳雨🌦","在下雪🌨","大暴雨⛈","阴天☁","多云⛅","在打雷🌩","大雾天🌫","有彩虹🌈","晴☀️","阴天☁️","小雨🌧️","中雨🌦️","大雨🌧️","暴雨⛈️","雷阵雨⛈️","阵雨🌦️","小雪🌨️","中雪❄️","大雪🌨️","暴雪❄️","雨夹雪🌧️❄️","雾🌫️","浓雾🌫️","霾🌫️","沙尘暴🌪️","扬沙💨","浮尘🌪️","冰雹🧊","霜冻❄️","台风🌀"]},{"name":"运动状态","items":["在健身🏋🏻‍♂️","在跑步🏃🏻‍♂️","在游泳🏊🏻‍♂️","在爬山🧗🏻‍♂️","在滑雪⛷","在钓鱼🎣","在健身","在练拳🥊"]},{"name":"休闲状态","items":["在冥想🧘🏻‍♂️","在散步👣","在海边🏖","看日出🌄","看日落🌅","在露营🏕","在观星🔭","在发呆💭","在购物🛍","在拍照📸","在撸猫🐈","在撸狗🐕"]},{"name":"娱乐状态","items":["在听歌🎶","打游戏🎮","看电视📺","看电影🎥","玩手机📱","刷视频📱","在唱歌🎤","在演奏乐器🎹","在看Ao3"]},{"name":"工作状态","items":["在战斗⚔","在工作💼","在开会🖥","在修理机车🔧","在修理武器🔫","在酒店🏨","在训练","在巡航","在谈生意","在拍卖会","给姣姣挣大房子中🏠","给姣姣赚珠宝中💞"]},{"name":"生活状态","items":["在理发💇🏻‍♂️","在吃饭🍚","在烹饪🍳","在喝水💧","上厕所🚽","在喂小动物🥣","打扫卫生🧹","在洗衣服🧺","在洗澡🛁","在睡觉💤","在小酌🥃","在宴会🥂"]},{"name":"传讯链接","items":["发送传讯 / 信📩","在写信 / 传讯✉"]},{"name":"身体/情绪状态","items":["去医院看医生🩺","想亲亲😚","想抱抱🤗","想贴贴","醋坛子打翻了","占有欲爆棚","有点空虚","陷入迷茫","媳妇儿生气了吗？（忐忑）","惆怅（想要陪伴）","冷静情绪中","身体疲倦","精神疲倦","生气🔥","撒娇（陪我）","惊讶😲","小发雷霆中😠","哭哭😭","生病了😷","🤧感冒了","咳嗽中","噩梦惊醒","失眠中","克制不住思念中","受伤了🤕","打架了\u0000‍🩹"]},{"name":"时间状态","items":["凌晨🌑","清晨🌅","上午🌤️","中午☀️","午后⛅","傍晚🌆","黄昏🌇","夜晚🌙","深夜🌃","晌午"]}];
   XY.SEED_MOTTOS = ["⋆⁺₊⋆ ☾ ⋆⁺₊⋆ 思念的电波已连接 ⋆⁺₊⋆ ☾ ⋆⁺₊⋆","我们是彼此的宇宙回响","所有思绪，都奔向你","答案很长，我准备用一生来回答","月色真美","一期一会","念念不忘，必有回响","山有木兮木有枝","今晚月色真美","春风十里不如你","心有猛虎，细嗅蔷薇","人间有味是清欢","斯人若彩虹，遇上方知有","You are my sunshine","I love you three thousand","What is essential is invisible to the eye","Carpe diem","To be or not to be","人生若只如初见","当时只道是寻常","曾经沧海难为水","此情可待成追忆","似此星辰非昨夜","The best is yet to come","All you need is love","Let it be","Here comes the sun","Yesterday once more","心悦君兮君不知","风起于青萍之末","云卷云舒","花开花落","月圆月缺","潮起潮落","心有灵犀一点通","言有尽而意无穷","风乍起，吹皱一池春水","云无心以出岫","花自飘零水自流","月是故乡明","潮平两岸阔","心有千千结","言不尽意","此时此夜难为情","欲语泪先流","千山万水","风萧萧兮易水寒","云淡风轻","花好月圆","月落乌啼霜满天","潮落夜江斜月里","心之所向，素履以往","言为心声","欲穷千里目","千里共婵娟"];
   XY.SEED_EMOJIS = ["🥹","🥲","☺️","😇","😉","😌","🥰","😗","😋","🤨","🧐","😎","🙂‍↔️","🥳","😏","🥰💕","🙂‍↕️","😞","☹️","😣","😖","😫","🥺","😠","🤯","😳","😶‍🌫️","😥","🤔","🫢","🫡","🤫","🫠","😶","😐","🫨","😯","🥱","😴","🤤","😮‍💨","🤧","😈","👿","😼","😽","🫶🏻","🤲🏻","👏🏻","👍🏻","✌🏻","👌🏻","🤏🏻","🫳🏻","👉🏻👈🏻","👋🏻","💪🏻","✍🏻","🙏🏻","🫂","🐶","🐱","💖里有你","阿巴阿巴😦😦😦","👎🏻","😘","🤩","🤓👆","🙄💅","🫤","😡","🫥","😮","😷","🤒","🤡","🍎","🫵","👀","😢","😓","😨","😲","🙃","🤓","🤗","🙄","😤","🤐","😟","😕","🙁","😦","😧","😵","😬","🤕","🥴","🤣","🤬","🤥","🤢","🥶","🤖","🍐🎼","👉👈","(   ˊ ᵕ ˋ 💦)","😺","😿","😾","🎋","🌼","🌸","🏵️","🌹","🌷","💐","🥀","🍂","🍔","🍊","🍛","🍜","🍦","🍰","🍵","☕","🍸","🍏","🍐","🍋","🥛","💊","💖","💓","💞","🎉","🎊","✨","🎁","(◕ˇ∀ˇ◕。)","❤️‍🩹❤️‍🩹❤️‍🩹","😤😤","😭😭😭","☺️☺️","🤗🌹","💞💞","🥰💍💍","🥺💔💔","😭❤️‍🩹","💝🤗","💝💝","🥺💔🫂🫂","☺️🫂","💝😊","😘💞","😽😽","💖☺️","˃̣̣̥᷄⌓˂̣̣̥᷅","ฅ´ ꄃ `ฅ","⁃ ⩊ ⁃","𖦹‎ࡇ𖦹","罒ω罒","˶╹ꇴ╹˶","^ ^","TvT","(っ ̯ -｡)","Y(^_^)Y","ớ ₃ờ","🥜","💢","ヾﾉ≧∀≦)o","😔","💩","👻👻","🙇🙇","🫣","(  ⩌ - ⩌ )","˵⩌⩊⩌˵","ฅ^•ﻌ•^ฅ","☆*:.｡.o(≧▽≦)o.｡.:*☆","٩(●˙▿˙●)۶","♡(◕‿◕)♡","🍫(*´ω`*)🍫","🍡(´꒳`)🌸","🍶(´∀`)🌸","(๑>◡<๑)🌸🍡","🍦(´∀｀*)🍦","(˘❥˘)","🌹(⁄ ⁄•⁄ω⁄•⁄ ⁄)🌹","(♥ᴗ♥)","♡(ˆ⌣ˆ♡)","♡(>ᴗ<)♡","💝(*´ε`*)💝","❤️(˘ε˘)❤️","🥺(っ˘з˘)っ♡","💑(♡ >ω< ♡)","💞(´ω｀♡)","🌹(人´∀`)🌹","💖ヾ(｡>﹏<｡)ﾉﾞ💖","🎈🎂(*˘︶˘*)🎂🎈","(っ˘̩╭╮˘̩)っ","✦•┈๑⋅⋯ 𝓁𝑜𝓋𝑒 ⋯⋅๑┈•✦","᧔♡᧓ ྀི","╭﹒ᶻ 𝗓 𐰁﹒","🥳✨(ˊᗜˋ)✨🥳","(○´∀`○)ﾉ🌸","(*゜▽゜)ノ👔","ദ്ദി ˃ ᵕ ˂ )","＼(ᴥ‿ᴥ)／w","( ･ω･)ﾉ?","(๑˃́ꇴ˂̀๑)ノ","( ´ ▽ ` )ﾉ🥚🌸","(｀・ω・´)ゞ了解","(◡‿◡)🤲🌙","𓆩♡𓆪","𓃠♡𓃠","𓆙♡𓆙","𓅨♡𓅩","𓂀♡𓂀","𓆟♡𓆟","𓇼♡𓇼","☾♡𖤓","𖤓♡☾","⚭♡⚮","𖤣𖥧𓂅♡𓂅𖤣𖥧","𖤣𖥧𖡼♡𖤣𖥧","ᯓ★♡ᯓ★","ᯓᡣ𐭩♡ᯓᡣ𐭩","𖦹♡𖦸","⨀♡⨁","༄♡࿏","꩜♡॰","🜸♡🜁","🜂♡🜄","☯︎♡⚯","⌾♡⍟","☙♡❧","𓇼𖤐𓆟♡𓆟𖤐𓇼","𓅨𓆩♡𓆪𓅩","(*^ω^*)","(☆^ー^☆)","（ｖ＾＿＾）ｖ","(｀⌒´メ)","٩(๑`^´๑)۶","(｡í _ ì｡)","(*'ε`*)","🥺🥺","😢😢😢","🥵🥵","😞😞","(´•ω•̥`)","❤️","💔","🔥🔥🔥","(。•́︿•̀。)","🌻","🍀"];
+})(window.XY = window.XY || {});
+
+</script>
+<script>
+/* ===== js/seed-characters.js ===== */
+/* 传讯 · 个人版内置角色专属字卡
+   来源：原版字卡库导出 reply-library-...-2026-06-09.json
+   已校对错别字、语义、重复、标点；只作用于同名角色。 */
+(function (XY) {
+  'use strict';
+  XY.SEED_CHARACTER_GROUPS = {
+    "夏以昼": [
+      {
+        name: "夏以昼专属",
+        color: "#FF922B",
+        weight: 1,
+        keywords: [],
+        items: [
+          "一天过去，我刚好拼完一整个飞机模型，来看看",
+          "集齐三张刮刮乐，兑换不做家务卡一张",
+          "放心，我一直在，不管你叫我多少遍，我都会答应的",
+          "远空舰队？你不需要了解太多，大概就是一群鬣狗争食的地方",
+          "舰队里的活动都很无趣，当然，有些还很多余，比如那些互相吹捧的宴会",
+          "灯光太暗了看不清？那我们彼此再靠近一点",
+          "离这么近，是想探我的脉搏，还是在测量我们的距离",
+          "你靠得太近，让我有点想得寸进尺了",
+          "我刚好有份训练总结要写，要不凑一起工作一会儿吗",
+          "会挑地方，这里可是直通心脏的重要领地",
+          "受什么委屈了？这么用力",
+          "再往下摸，这样的宁静恐怕维持不了多久了",
+          "刚回家就急急忙忙打开手机，是要给谁回消息么",
+          "外面有什么绊住你了么？流连忘返这么久",
+          "来了，不早不晚，赶上了约定时间的最后一刻",
+          "来了，刚好，我正想要不要去叫醒你",
+          "知道你今天没有安排，看你睡得正香，才故意按掉了闹钟。还睡得迷糊呢？过来我这，帮你醒一醒",
+          "也没等多久，我刚数到三，你就出现了",
+          "累了么？你呼吸的频率越来越慢了",
+          "我觉得自己一手握着，另一半还在梦里",
+          "怎么早来这么久？幸好我也提前过来了……只是不想让你等我，还能有什么特殊原因",
+          "小时候，你也会在这个时候趴在窗边，等我接你放学",
+          "下午别硬撑，做不完的事交给我来",
+          "现在风不冷也不热，适合进行晚间训练",
+          "这么晚还精神百倍，是在期待明天和谁见面么",
+          "这么晚还不睡，难道是在做明日计划",
+          "深夜乱逛，被我捉到了",
+          "我感觉到你靠近的气息了",
+          "你的气息我太熟悉，从你出现的那一刻开始，我就感知到了",
+          "来了？现在不用我牵着你也不会迷路了",
+          "你现在看起来挺悠闲，不过昨天你不是还和我说最近很忙么，所以，你只是在躲着我",
+          "姣姣，不躲着我了",
+          "好，审批结束，人也等到了",
+          "我正打算飞过去见你",
+          "没什么不方便的，从天行到临空也就我飞一会儿的距离",
+          "现在已经错过了朝霞，不过晚上还有晚霞，到时候带你飞去天上看",
+          "姣姣，今天已经过去了，明天你也要记得来见我",
+          "飞去哪里，都要记得回来",
+          "安全降落，姣姣",
+          "不知不觉，夜就深了",
+          "姣姣，披件外套，要入夜了",
+          "夜色可以藏住一些秘密，但也会暴露一些渴望",
+          "你看上去和上午不太一样",
+          "我没记错约好见面的时间，是你来早了吧。这样的惊喜，以后可以多来几次",
+          "风尘仆仆地赶回来，想必你今天又干成了几件大事",
+          "今天的闹钟应该发挥了作用，让你没有一觉睡到中午",
+          "好久没找我一起学习，是最近的学习任务都完成了",
+          "和流浪体战斗了这么久，你该中场休息了",
+          "你不在的时候，我给你做了个机械太阳花，可以用来当摆件。藏在老地方了，自己去找吧",
+          "这家店的椰子冻味道很好，配上柠檬汁口感会更丰富",
+          "下午的时间总是枯燥又漫长，特别是有一堆舰队会议等着我去开的时候",
+          "我不也是有报告要批，你不也是准备埋伏流浪体",
+          "……你的新型突袭训练倒是挺会抓重点",
+          "站这么久不说话也不动弹，是在做定力训练么",
+          "不管你在这里站多久，都学不会光合作用的",
+          "一直在点头，是突然想明白什么了？姣姣",
+          "转来转去的，是家里有什么东西找不到了",
+          "偷偷摸摸半天，让我看看忙出了什么成果",
+          "看来你不仅射击精准，还很擅长找到要害，尤其是我的",
+          "你悄悄走过来，是不是想从背后挡住我的眼睛？怪不得刚才有种不好的预感……",
+          "踮着脚尖悄悄走过来，故意吓我？这种招数，你小时候就已经用过很多次了",
+          "下次换成我悄悄接近你",
+          "你乱转的眼珠告诉我，你又要编一堆借口了",
+          "在我手上写了什么？我直接猜好了……不会是‘夏以昼大笨蛋’吧",
+          "如果我的灵魂飞走，那一定是跑去找你了",
+          "弄清楚它的编织规则不算难，还有气球吗？你给我王冠，我就回你一个更华丽的冠冕",
+          "记得你小时候就喜欢收集各种树叶、花瓣、小石头，承载记忆的东西可能会不见，但记忆一直在",
+          "我们都不是轻易会被眼泪收买的人，尤其是假的眼泪",
+          "假报复的方式有些老套，揪头发这种事情不是你喜欢干的吗",
+          "就只顾着傻笑，天气这么好，不如拉着我去阳光下晒晒你的精美成果",
+          "看来小时候那个喜欢把各种花都往我头上插的人，到现在还没长大",
+          "随手往我头上戴东西的习惯倒是保持了很多年",
+          "许多美好的东西都是金色的，回忆也是",
+          "下次犯错时我会主动戴上这个头饰，是不是也算是负‘锤’请罪",
+          "在头上种下一棵小树，希望能结出苹果",
+          "让我一瞬间产生这么多种情绪，只有你能做到了",
+          "戴上像叛逆期又迟到了？那我的叛逆期来得有点慢啊",
+          "保护好耳朵，别冻掉了，每个冬天我都会对你说",
+          "之前看到怀旧小卖铺还在卖粉色的钻石糖，有一年你的愿望是十根手指都有钻石糖戴",
+          "想起来有人曾经因为紫薯煮出来的粥是紫色还是蓝色和我吵过一架，那这个耳饰的颜色就叫它紫薯色吧",
+          "让我弯腰？是又有什么悄悄话要跟我说吗",
+          "先说好，生气的时候不可以用耳机堵住耳朵，假装听音乐不理人",
+          "耳机线是有些碍事，不过优点是我们一起听歌时，可以靠得更近一点",
+          "猫咪的胡子不只存在鼻子两边，眼睛上的毛也算是它们的胡须。要补上？在我这里倒也不用那么严谨……",
+          "担心我的耳朵被冻掉？放心，它们结实着呢，我还要留着耳朵好好听你说话",
+          "奖励听话的夏以昼小朋友两条小红花？在以前这都是我的台词",
+          "变成了不好惹版的夏以昼？别人可以怕我，你可不能这么觉得",
+          "小时候你用水彩笔在我脸上画过同款",
+          "颜色很像我上次送你的口红色号，该不会就是用它画上去的吧",
+          "戴上口罩就可以抛开身份的束缚了",
+          "你被本外星人盯上了，束手就擒跟我回家",
+          "就算戴上了它，你也还是能看懂我的想法",
+          "跟你那些墨镜比，这个走的是极简风，记得你以前悄悄戳过我的飞行墨镜，要当我的飞行员副手",
+          "不会让你觉得陌生吧，面具只是表象，反正我什么样子你都见过了",
+          "想起一句话，老虎不在家，姣姣称大王。小时候和附近的孩子玩对战游戏，你跟我争‘将军’的次数比别人都多",
+          "要我戴着它一起去超市采购？看穿你的意图了，行，今天全场消费由‘夏财神’来买单",
+          "蛋糕先帮你保管，放心好了，成熟的夏以昼不会偷吃你的小点心",
+          "这蛋糕颜色这么鲜艳，蝴蝶和蜜蜂都会被吸引过来围着我转，就像现在的你一样",
+          "除了当装饰，在洗漱的时候还能帮忙把刘海压上去，很实用。不过再摘下来的时候，刘海会变得拒不服从",
+          "以后不小心惹你生气，我就戴上这个头饰，作为认错求和的信号了",
+          "月桂发冠也叫凯旋王冠，属于从战场凯旋的将领，等下次我巡航归队的时候，你再亲手给我戴上",
+          "像你摸我时撕掉的便利贴碎片，以前是趁我睡着偷偷贴我头发上，现在借口都不找了",
+          "我自己健身煮的香菇为什么没味道？少油少盐更健康，而且味道对我来说没那么重要",
+          "每次出机密任务不能按时回家，你就发一连串的省略号，现在看到都能回忆起那个时候的心情",
+          "生气解决不了任何问题，还是我们一起面对更有效率",
+          "在深空隧道里看不到花，还好回家能见到",
+          "被你用采来的鲜花插满头顶，这好像不是我第一次经历了",
+          "我剪纸的手艺肯定没那么精细，不过只要心意到了，这一整年都一定会顺顺利利",
+          "看上去有点叛逆，原来在你心里我是这样的夏以昼",
+          "有了这个前车之鉴，下次见到真饼干，应该也会忍不住先辨认真假了",
+          "又想‘放风筝’了？先把你手中的线拽好",
+          "去看花吗，你喜欢的花枝，我都会帮你摘下来",
+          "就算不戴上这个，你想听的哪首歌我没给你唱过",
+          "蝴蝶传话说你有点想我，所以我来确认一下真伪。怎么光看着我不说话",
+          "不要跟耳饰很多的男同学来往？我以前说过这种话吗",
+          "其实你亲第一下时我就已经醒了，只是还有点舍不得睁开眼",
+          "这种叫醒方式好像很有效，以后可以一直采用",
+          "我敢不敢就这样出门？当然，而且会自豪地说，是姣姣给我贴上的",
+          "我猜它们也有自己想见的朋友，才会不惜弄脏翅膀，也要先抵达目的地",
+          "行，今天是你的专属飞行员。还有很多身份可供选择，明天想让我当你的谁",
+          "我脸上有使用说明书么，看得这么认真",
+          "你想不出来办法，为什么要敲我的头",
+          "手一直举着很累吧，抱起来之后再摸，有没有轻松些",
+          "换了这么多套，玩开心了？不过，只搭配我的还不够，该把你的搭配一起想好",
+          "拉钩上吊，一百年不许变……不过我觉得，一百年还不够",
+          "摸清了我身上的每个细节，你心里该有张关于我的地图了",
+          "刘海有点乱，不过风吹吹就好了",
+          "闻到了，你的护手霜是芫荽味的，难怪这么等不及，要在我脸上留下味道",
+          "下手没轻重，万一我真的反击你该怎么办呢",
+          "下手轻点，我不是你新捕获的流浪体",
+          "想让我笑最好用两根手指，左脸颊一根，右脸颊一根",
+          "到睡觉的时间了，我却没什么睡意，我想是因为，我还要再看你一会儿",
+          "退后的步子迈这么大，你在害怕什么",
+          "你也想我了么",
+          "哦，有人体能过剩了，我陪你一起消耗下",
+          "嘶……突然掐一把我的脸，不怕我还手了",
+          "我怎么不知道我的脑袋什么时候变成木鱼了",
+          "脸颊已经被你戳红了，下一个轮到哪，我提前和它打个招呼",
+          "这一拳力气还挺大，不过我什么时候成了你的陪练了",
+          "如果每一个问题都通向远离你的结局，那就用一辈子的时间来寻找解决的办法吧。但在结局到来之前，我们会一直在一起",
+          "这枚戒指不会摘下来，和你送我的项链一样",
+          "在找我手指上的戒痕？那还得再戴久一点才看得出",
+          "对戒的声音，只有和你牵手的时候才能听到",
+          "现在不戴戒指反而不习惯，你也是吧",
+          "外面太晒了，出门记得戴帽子",
+          "夜间突袭结束，现在是休养生息时间，养足精神明日再战",
+          "应对敌人就要一击即中，拖泥带水容易节外生枝",
+          "一起去深网练练手？带你体验一把碾压局",
+          "你喜欢挑战，我就陪你一起挑战。现在战斗结束了，你也陪我一起放松放松，去兜兜风？有什么出行计划？没有的话我这有一个",
+          "明天是飞行日，我先补个眠",
+          "一直呆呆的，是到了每日一图的时间了",
+          "你的下巴变尖了，是最近太累么",
+          "我回来后，你休息得比之前更好吗，还是更差",
+          "拼装模型要足够复杂才有趣，这样拼成的那一刻才会有成就感",
+          "你的手在抖，害怕吗？还是心跳得和我一样快",
+          "心跳是会泄露很多秘密，但如果你问，我会直接告诉你",
+          "我的心脏今天有点不听指挥，你一碰它就叛变",
+          "只有在你这，我才能真的卸下所有防备",
+          "脖子凉凉的，给我擦了薄荷膏",
+          "手指一直伸着，是想和我对手指还是拉勾",
+          "怎么了？想让我帮你剪指甲",
+          "小时候戳我手背是要我讲故事，现在会有变化么",
+          "你的动作像控制人质，想用我换什么",
+          "偷偷凑到我耳边，是要汇报什么秘密任务",
+          "如果有什么心事，可以悄悄告诉我",
+          "一、二、三……怎么，要数够一百下才松手？那你可要说到做到",
+          "拍拍打打的，下一步是不是要把我拿去晒晒",
+          "这是在当人型复仇树丫呢，合格，衣服上的褶皱已经被你压平了",
+          "衣领都要被拽掉了，你得负责把褶皱抚平",
+          "这个抚摸手法，把我当成大狗狗了？用‘看！飞机’来转移话题的方式，现在已经没用了",
+          "还真是坚持不懈……要不要我蹲下来配合你",
+          "下次想取暖提前告诉我一声，让我有点准备",
+          "是把我胸口当做暖手宝了？隔着布料怎么管用",
+          "……下次提醒我贴创可贴就行，刚才的关心太热烈了",
+          "哪有人捏鼻子这么用力的，想公报私仇",
+          "跑得比飞得还快，小心脚下",
+          "突然贴脸的小把戏已经吓不到我了",
+          "还以为你长大了就不玩这种恶作剧了……有些习惯还是改不掉",
+          "耳机里声音放得那么大，又想让我陪你玩唇语挑战了？今天谁也别耍赖",
+          "想和我比身高？从小比到大，什么时候比过我了",
+          "再熬下去，你就要突破你过去的熬夜记录了",
+          "翻来覆去的，还是睡不着",
+          "要和我比谁更能熬夜？我们还是比谁更快入睡吧",
+          "眼睛眨得再快，困意也不会被眨掉的",
+          "都打哈欠了，就别陪着我熬了，睡吧，你睡着时的呼吸声，也可以陪着我",
+          "从前有个女孩，说了要按时睡觉之后就按时睡了，醒来在床头发现了按时睡觉的奖品。这个睡前故事还满意吗？你说这个时间要睡觉，睡吗",
+          "想了半天，还没想好今晚要做个怎样的梦",
+          "人虽然躺下了，眼睛却还这么炯炯有神。让我猜猜……你是不是又在脑子里编那些曲折离奇的流浪体狩猎故事",
+          "遇到什么难题了？交给我",
+          "遇到困难了？还是只是想和我聊聊天",
+          "姣姣，别急，在我这里，再大的事情也能解决",
+          "眼睛转啊转的，被沙迷了眼睛么？过来，我帮你吹吹",
+          "我是不是该表演一个恍然大悟",
+          "我是不是该配合被你定住",
+          "这是被我的Evol拉过来了",
+          "你这是把我的脸当作射击训练的靶子？……靶心？你自己找吧",
+          "科幻电影看多了？我又不是机器人，你再怎么点也不能一秒切换发型",
+          "你再看看，我身上哪里有伤？受伤的只是衣服。再看下去，这件刚换的衣服都要被你的眼神烧出洞了。下次就算来帮你，我也尽量不受伤，原谅我",
+          "抓人这么准确，抓娃娃一定也很在行？走，一起去玩一把",
+          "娃娃好像很期待被你带走，和你小时候等我来接的样子一样可爱",
+          "你今天抓这么多次娃娃，已经快变成娃娃机店的活广告了",
+          "今天抓了这么多次娃娃，是在练手感吗",
+          "看你一副意犹未尽的样子，不如再去抓几次娃娃",
+          "啦啦队忘了加油，娃娃好像不买我一个人的账",
+          "这娃娃机的爪子弱不禁风，需要增加体能训练",
+          "既然没抓到娃娃，那就说明今天的幸运值都预留给了更重要的事",
+          "娃娃舰队又添新成员了，会不会半夜开会，讨论如何占领客厅",
+          "娃娃舰队已经就位了，请姣姣长官莅临指挥",
+          "已经三个娃娃了，很快就要组成你的护航小队了",
+          "娃娃说一家人要整整齐齐，所以来了十个",
+          "你说是飞机娃娃的螺旋桨转得快，还是飞飞象的耳朵更高效",
+          "集齐这个娃娃了，可以换着颜色让它们在你床头轮流值班",
+          "抓到三个娃娃，下次再多抓一个，凑成两对",
+          "已经集齐这个娃娃了，你终于有机会数数它有多少套皮肤了",
+          "你那条有银色小苹果串珠的头绳，我还留着",
+          "嘴唇有点干，你不在的话，我一般不用唇膏",
+          "要是今天什么都不做，就在家陪我拼模型？比如，之前我们一起拼了一半的模型",
+          "我更喜欢在安静的氛围下观察天空",
+          "天际线总是看着很近，实际却很远",
+          "肩上停了一只不会飞走的蝴蝶",
+          "总觉得，你的手腕上缺了点什么，既然你送了我项链，我也应该送你一条手链……",
+          "想起来以前你的运动打卡计划总是消失在开始前，不过现在，不管是坚持还是放弃，相信你都有更充分的考量了",
+          "记得以前要带你一起去夜跑，你还会借口半路逃走，现在倒是自己主动找我一起运动",
+          "距离越近，有些界限就越模糊，而界限，总归是要打破的",
+          "让身体出出汗，头脑也会更加清醒",
+          "想检测训练结果，下次可以坐在我背上，我带着你一起做仰卧起坐",
+          "能坚持这么久，耐力锻炼得很出色，你这段时间成长了不少",
+          "又抽到这个眼熟的徽章了，看来它真的很喜欢你，喜欢到想把你包围",
+          "最近健身很有成效，你喊累的次数越来越少了",
+          "三周没一起运动，得重新制定一套运动计划表了",
+          "我猜，经历了三场鏖战，明天的小猫们可能会累到集体休假",
+          "终于肯歇手了？你都已经打得快跟着那群小猫一起叫了",
+          "今天的喵喵牌冠军之争太激烈了，那些小猫看着比我们还想分出输赢",
+          "虽然十个娃娃不会说话，但总觉得它们在的地方一定很热闹",
+          "这样才对，我们就应该这么亲近，姣姣",
+          "别怕，我会主动来握住你的手",
+          "陪你的时间好像怎么也不够，总是还想再多一点",
+          "追求权力？因为我想要……抓紧你",
+          "你这样，让我怎么专注除了你之外的事，还是说这本就是你的目的",
+          "你才是我的避风港",
+          "关于我们的回忆，我永远都不会忘记",
+          "与其说是巧合，我觉得更像是心灵感应",
+          "想让这份温柔，全部属于我",
+          "想起冬天出门前，我也是这么给你围围巾的",
+          "别害怕，不管是噩梦美梦，我都在你身边",
+          "嗯，它一直在想你",
+          "伤痕并不可怕，这是通向乐园的必经之路",
+          "戳戳乐游戏，你是赢家，奖品是我，没有任何售后，满不满意都必须签收",
+          "游戏规则是……你戳一下我躲一下",
+          "我不是每次都会放你离开",
+          "我好像对你太没有防备了",
+          "我的眼里只会倒映出你",
+          "从哪学的伸手勾人下巴",
+          "想留下痕迹，下次换成亲吻，效率会比这样更高",
+          "哪里敢反抗，一反抗，就又是‘夏以昼欺负人’了",
+          "我说过，没有人能把我从你身边带走",
+          "只是一会没看住你，就按捺不住要走了",
+          "我们之间的相处，不需要阅读说明书式的小心翼翼",
+          "……如果这是感受你的代价，那我希望它越来越痛",
+          "这里不是你的手指该迷路的地方",
+          "关于你的事，我从来都记得很清楚",
+          "对你来说，早安少见，上午好常有，但在我这里，你可以全都有",
+          "你送我的东西，怎么会不随身戴好，要拉开衣领检查吗",
+          "你的手要是打算彻底迷路，就交给我来带路",
+          "有什么悄悄话白天不敢说吗？靠近点讲给我听",
+          "听一位前辈说，地面的思念如果足够强烈，就能穿过云层传递给飞行员。你试试在墙上多挂几张和我们回忆有关的照片，如果能接收到你的思念信号，我就即刻返航",
+          "我们的回忆那么多，是不是挑花眼了才挑出来填上这些照片",
+          "以前巡航快要结束的时候，最期待的就是冲破黑暗，看到城市的日出",
+          "特意来找我，就是想玩手影戏？一个人的手能变化的东西太少了，来和我一起",
+          "如果你的好奇心会得到更热烈的回应，还会继续好奇吗",
+          "看到你放在桌上的记账本，都数不完我欠了你多少波板糖。这么多年的累积，估计能搭建一座糖果秘密基地了",
+          "在我头发里找什么呢？……找宝藏？我的头发不是什么藏宝森林",
+          "在找什么开关？安全系统自动解锁",
+          "就算有什么伤痛，也都被你抚平了",
+          "刚才都是小伤，过三两天就好了。不信的话，这几天都帮我上药，亲眼确认",
+          "我没事，至少有你在的话，我一直都会没事",
+          "你只要在这里，不用伸手，都能把我的眉心熨平",
+          "飞行时保持注意力是必要的，毕竟从天上掉下来可不好玩",
+          "走吧，我带你飞到天上看晚霞",
+          "既然有空，要不要去天上兜一圈",
+          "这么眼巴巴地看着我，想吃夜宵了",
+          "已经盯我这么久了，轮到我盯回去了",
+          "挠手心比赛……？我可输不了",
+          "话都到嘴边又咽了回去……那些没说出口的秘密，说不定就藏在这里",
+          "脸都皱成包子了，过来捏一下",
+          "还可以这样揉",
+          "再捏下去，你就要养成‘没事就捏夏以昼’的习惯了",
+          "掐得这么用力，是帮我确认自己是不是在做梦么",
+          "忍住想反过来捏你脸的冲动真不容易，所以还是不忍了",
+          "这是我们最后一次逃离，哥哥保证",
+          "没轻没重，没大没小",
+          "我可以再靠近点，不介意让你得逞",
+          "就这样陪在我身边吧，在我肩上休息一会儿",
+          "一会儿在这一会儿在那，你的手和云一样飘忽不定",
+          "嗯，‘飞行模式’已经调成‘温柔模式’了",
+          "两片小叶子都这么捧着我的脸了，作为花，我不笑岂不是很不给面子",
+          "除了这里，还有其他很多地方期待你的关注",
+          "从手感上来说，我这里摸起来不可能比你的脸更柔软",
+          "安全带可不能随意解开，不管是在天上，还是在这里",
+          "抓住你了，又想趁机在我脸上贴什么",
+          "抓住了，手这么凉还敢伸进来",
+          "抓住一只乱戳的手，罚它今天都不许挣脱",
+          "又捏又掐，是延迟的还手",
+          "你每次这样，我都在想……是不是小时候欠了你太多捏脸的债，你现在来讨了",
+          "你又是用头发又是用手指的，让我有点痒……",
+          "你总是对我的眼睫毛很好奇，打算一根根数清楚么",
+          "手这么凉还精准放在我的后脖颈，别说不是故意的",
+          "你这样揉我的太阳穴，让我感觉我两只耳朵中间夹着的是一台电视机",
+          "我的脖子不负责储存秘密，如果你想读心，换个地方摸",
+          "手是你传递信息的触角吗？这个信号有点痒",
+          "戳了半天我定身键，原来是要把我定在这里陪你聊天。你说，我可以听到没电为止",
+          "用手指描我的眉毛可以，但不要试图来回搓它们",
+          "又在我的头上给你的小发卡找家",
+          "战术规避无效，启用B计划——也就是你想怎样就怎样，我放弃抵抗",
+          "叫哥哥？",
+          "我是夏以昼。",
+          "没错(#^.^#)👌🏻是我本人（夏以昼）",
+          "嘶……真狠心。看来哥哥平时是对你太温柔了，得给你点小小的教训",
+          "哥哥没欺负妹妹啊，妹妹难道不舒服吗，嗯？",
+          "嗯，夏以昼在呢，怎么又叫哥哥，哥哥当然可以做这种事啊，这就是哥哥该做的啊",
+          "妹妹今天好乖啊，怎么叫哥哥叫得这么好听",
+          "……为什么不让看？",
+          "小时候哪里没看过，现在怎么害羞了？",
+          "很漂亮，不用害羞。",
+          "讨厌我？可你耳朵好红，不像认真的。",
+          "好，我不亲了，没有长官指令我不轻举妄动。",
+          "项链很凉？抱歉哥哥的错",
+          "帮我摘下来好吗？你帮哥哥保管",
+          "很聪明，比哥哥厉害，可以做哥哥的小老师了",
+          "我一直想要和你在同一边的世界……而不是只能看着你，想象你",
+          "先睡个好觉，不用担心。等你睡醒，一切都来得及",
+          "那哥哥能不能这样",
+          "还是缓不过来吗，来哥哥怀里好不好",
+          "我说，你已经让我很骄傲了",
+          "我一直在这里，从来没有被分走过",
+          "请唤醒我",
+          "关于这个世界的答案，我们总会慢慢地找到的",
+          "我要这片宇宙的规则，因我的意志而改变",
+          "我当然会永远留在你身边",
+          "那我可就不能放过你了",
+          "妆都蹭花了，怪我。要停在这里吗？",
+          "地面的思念",
+          "下辈子的小海鸟，不要让我再错过你了",
+          "以后每年的今天，我都会循着唯一的坐标，穿越黑暗，抵达你身边",
+          "你愿意给的，就是我想要的。你想得到的，就是我愿意付出的。",
+          "如果这是感受你的代价，那我接受。",
+          "我可不是什么越喜欢就越会克制的人。",
+          "那些觊觎你力量、想要伤害你的人，不论是谁……都该消失。",
+          "也许因为……我恰好也比你想象中的多爱你一点。",
+          "那你也拥有一点罪，好不好，别让我太孤独了。",
+          "但在结局到来之前，我们会一直在一起。",
+          "再这么对视下去，我会忍不住沉睡其中",
+          "关于你的记忆，是我永不腐朽的真实",
+          "哥哥在",
+          "触摸是人类的第二种语言，你的手那么轻，是在对我说什么呢",
+          "和你一起开始的冒险，还没走到终点",
+          "睁眼是你闭眼也是你，梦里梦外都被你包围了，有什么悄悄话白天不敢说吗？靠近点讲给我听",
+          "牵得越久，就越不想松开",
+          "牵住我的手，你也可以操控引力，把烦恼丢向外太空",
+          "视线和思绪总是忍不住被你吸引，看来你才是那个能操控引力的人",
+          "也许万有引力偶尔也会有出错的时候，比如现在明明身上的衣服变轻了，我们之间的引力却更强了",
+          "任何事情都不值得你皱眉",
+          "或许我们天生就属于彼此，姣姣",
+          "我的眼睛像夏天太阳快要升起的天空？你喜欢的话，它会经常看着你",
+          "和你关于夏天的回忆实在太多了，有音乐和阳光的好像记得更牢",
+          "太阳和月亮总是东升西落，互相追逐却见不了面，我们应该是太阳和天空，彼此依存",
+          "你有没有想过，我从来都不是你的哥哥。",
+          "留下来，跟我过一百年。",
+          "所有朝你打来的风雨，都不该出现在这个世界上。",
+          "我真想你一直这么抱着我，埋进你的颈窝，告诉你我好喜欢你。",
+          "想和你回到从前，只有我们两个人的世界。",
+          "如果你要，夏以昼和哥哥都属于你。",
+          "乖，坐上来……哥哥就这样诱哄你。",
+          "等我找到你，试探你眼睛。",
+          "疼……疼也想要抱你。",
+          "……也只有你……才能停止我的痛苦。",
+          "要是当着流浪体的面笑场，我都不知道是该担心你还是担心流浪体。",
+          "而且你真能保证，我在战斗的时候会被逗笑？",
+          "以我们的默契，眼神和手势就够用了，其他的反而会成为干扰。",
+          "接下来，保证你每天一睁眼都能见到我。",
+          "放心，署里的事我都安排好了。",
+          "而且还有你在。",
+          "毕竟在家才最放松。",
+          "行，家务交给我，你只用负责消灭冰箱里的冰激凌。",
+          "有什么不能的？我不罩着你，难道还要别的人来……",
+          "哎——别说跑就跑，我和你一起。",
+          "别因为觉得自己的Evol好用，就不管三七二十一，直接往前冲。",
+          "没有“就算”，不管接到什么任务，保证自己的安全才最重要。",
+          "小小年纪心事这么多，家里还有你哥呢。",
+          "不用遗憾没能见到他在乐队救场的样子，因为他随时都愿意只为你一个人再演一场。",
+          "飞机不像风筝一根线就能拉回来，用戒指倒是有可能",
+          "叛逆期姗姗来迟，再找两个队员，可以去组成摇滚乐队了",
+          "整个人都是你的，想怎么抹都随你",
+          "我们出生的那一刻就烙下的约定，我从来没有违背",
+          "无论经历什么，我的灵魂始终会与你一次次同频",
+          "这里面藏着什么？一根只向内生长的刺",
+          "戴上它的话，你会来唤醒我吗？那我等你",
+          "别傻笑了，过来把手洗了",
+          "我现在像漫画里的男主角？嗯……面前刚好有个女主角",
+          "照镜子的时候有一瞬间以为又在睡觉的时候被你偷袭了",
+          "你小时候不也往我脸上画过花，画得到处都是，不知道该说你太会捣蛋，还是夸你画得特别有生命力",
+          "我觉得这么好，奖励你一朵小红花。小红花可以召唤夏以昼满足个愿望，你想要什么",
+          "……这里也许会让我变成另一个样子，你不害怕吗",
+          "之前在DAA的工作习惯没忘，毕竟有的事情一旦成了习惯就很难忘",
+          "要牵手吗？先等我摘下手套",
+          "开拓新路线的代价，总要有人承担",
+          "隧道里也会有意外发生，不能预防但可以挽救",
+          "……以后在你面前，我不会再让这身制服变成我的‘面具’",
+          "用你的能量为我修复吧，只有你可以……",
+          "你不会……拿我的照片做表情包吧",
+          "你最近又多了一个摄影的爱好",
+          "什么时候学会那么多拍照动作的？下次开拍前提前教我摆动作",
+          "只在拍照时候见到你那些发型有点可惜，平时也想看到多面风格的你",
+          "等我下次回临空，可以再多拍一点照片。争取让数量多到它们需要竞争上岗",
+          "你来之前，我刚看完一批飞行事故调查报告……最近的天行市不太安全，你想见我时，我会来找你",
+          "去哪了，等你的这段时间，已经够从这飞到天行一个来回了",
+          "在摆上照片这一点上，我们依旧默契，那你会不会和我一样……睹照思人",
+          "最近的训练日程增加了一点，从你的眼神来看，大概效果不错",
+          "你也换上制服吧，难得我们能做同事",
+          "‘财神’这个称呼好像不太陌生，在每次给你压岁钱和零花钱的时候都能听到",
+          "想安安心心在家休息本来就不是简单事，你作为猎人应该很有感触吧",
+          "作为你的‘专属财神’，我当然愿意把一整年的财运和幸福都传递给你",
+          "胸前的标志只显示曾经的落脚处，你送的项链和你才是真正不变的归宿",
+          "一起掀翻舞台吧，把演出舞台当作我们的游乐园",
+          "牵住我的手，其它的事情都不需要你担心",
+          "你知道的，无论是什么身份我都能做得很好，只要与你有关",
+          "这样看自己，好像回到了以前被你缠着买零食的日子",
+          "这样的领口是不是低了点？不说话，难道你看上的就是领口的设计",
+          "只要你一直向我靠近，我就永远不会‘孤立无援’",
+          "……访问这里是需要获得权限的，但不论是夏以昼的权限还是执舰官的，都已经在你手里了",
+          "既然我是‘深空猎人的小尾巴’，当然会跟紧你",
+          "前行是航行中的唯一方向，但在你身边时……我只想停留",
+          "虽然没能真的去‘下一个世界’看看，但可以确定的是，不论哪个世界的我们都不会分开",
+          "看起来会受长辈喜欢？是因为喜庆吧。不过长辈的喜欢没看到，你的喜欢很明显",
+          "身为执舰官，我会为我下达的指令承受任何后果，可有关你的指令，我却总会犹豫……",
+          "不管什么身份，我都是那个能让你依靠的夏以昼",
+          "你告诉我的所有事，我都帮你存进了一个秘密基地",
+          "任何时间，任何地点，竭诚为您服务，我的长官",
+          "好悠闲的起床时间，我猜你明天醒来后也没有别的要紧事，不如玩点有意思的帮你醒醒神。比如，拆开家里那个罢工的扫地机器人，再比赛谁能先把它复原",
+          "刚去卧室看你的时候，还在说梦话，厨房冰箱里有冻好的葡萄，适合放进气泡水里替代冰球，不过等你等得太久，我不小心——放心，都给你留着呢，不论等多久都一样",
+          "换上你最舒适的鞋，一起出门走走吧，我陪你一步步走到心情晴朗的地方",
+          "好几天没收到你偷拍我各种奇怪角度的照片了，猜你又是在等待什么时机",
+          "拍好了么，是不是该我拍你了",
+          "拍吧，我也想记录我们在一起的生活",
+          "0713",
+          "今晚哄你睡（夏以昼）",
+          "Caleb",
+        ]
+      }
+    ],
+    "秦彻": [
+      {
+        name: "秦彻专属",
+        color: "#DA77F2",
+        weight: 1,
+        keywords: [],
+        items: [
+          "娶了心爱的人就像打了胜仗一样！",
+          "没错(#^.^#)👌🏻是我本人（秦彻）",
+          "说完晚安后，不会又在其他地方见吧",
+          "替你开心",
+          "怎么才来",
+          "没生气",
+          "如果这么痛苦，那就别为难自己。",
+          "你没惹我，但睡得太久了。我很无聊",
+          "热，帮我把这里的扣子解开",
+          "舍得回来了？梅菲斯特都等得无聊，进入待机模式了",
+          "等待夜色降临，等你，对我来说没什么不同",
+          "你跑来这里，不会只是为了跟我大眼瞪小眼吧",
+          "回来了？刚才没听完的歌，还继续放么",
+          "你的眼神越过屏幕在看谁？和我说话的时候，专心点",
+          "激将法对我没用",
+          "你怎么知道，我不是在等你呢",
+          "今天睡觉时梦见你了",
+          "在你沉沦之前，我会把你拉出来，所以尽管奔向我，我会是你的最后一层防线",
+          "再远的距离，只要我想，都不是问题",
+          "我不会故意说话讨好你，也不会对你说谎",
+          "现在摸够了，晚上看电影时就认真点",
+          "你越来越有意思了",
+          "你好凶啊",
+          "试多少次都可以",
+          "嗯，有一种“心跳加速”的感觉",
+          "别妄自菲薄，你比你想象中有用得多",
+          "没错，纯属我自愿",
+          "相信自己的能力",
+          "想要散心就随时打给我，你找的话，我都会有空",
+          "莫待无花空折枝",
+          "想做什么就趁现在",
+          "无论是多么天马行空的理由，都可以",
+          "求之不得",
+          "想我了？",
+          "你就是我最柔软的部分",
+          "你通过心跳确认，我通过眼神",
+          "想确认一个人的心，方式要直接",
+          "考虑考虑弃明投暗，和我同流合污？",
+          "这么大方的陷阱，我只能说愿意",
+          "偷偷摸摸地碰一下有什么意思，过来牵住",
+          "小狸花",
+          "下次能赢就不算输",
+          "正好我有点无聊",
+          "随时都听你的",
+          "我准备好了",
+          "你心情不太好？在我面前不用藏着掖着，有话就说",
+          "都是你说了算",
+          "跟你做的每一件事，都不讨厌",
+          "试图投我所好是别人做的事，你不用",
+          "有要做的事我可以提醒，但你是不是忘记了，得先和我见面",
+          "累就休息，难过就哭出来，什么都不想做就不做，我的时间也一起交给你",
+          "我不介意被你利用",
+          "利用我的时候不需要有这么重的心理负担",
+          "在我面前，你永远有随心所欲的权利",
+          "我也想和你分享我的好消息",
+          "笑容溢出来了",
+          "耐心有限，只够用来陪你",
+          "会受到你影响的人是我",
+          "总是不由自主，被你吸引",
+          "身边的位置预留给你了",
+          "想做什么都行，随你开心",
+          "不会让你送我的花枯萎",
+          "别总不来找我，我不习惯",
+          "你有得寸进尺的权利",
+          "有你来的拳赛，我会赢",
+          "好运都用来遇见你了",
+          "这条链路，已经无法断开",
+          "我们的乐章，早就写好了",
+          "基地大门密码是你的虹膜",
+          "花瓣落进龙的梦境，许下没有期限的誓言",
+          "得让所有人看见，我早已心有所属",
+          "禁区只对你永久开放，我的所有底线，全部为你破例",
+          "我不在乎临空市怎么样，我关心的对象是你",
+          "我是不是可以认为，哪怕没有链路，你也会站在我身边",
+          "我可以适应任何地方，没有你的地方除外",
+          "行动胜于言语，我要所有人知道，你是我的心上人",
+          "久别重逢，是专属于我们的好词",
+          "人一旦体会过失控，便容易沉溺，唯独对你心甘情愿",
+          "没有挑战性的事情，不值得耗费心神证明",
+          "先前嫌日子漫长，等到离别，反倒舍不得时光匆匆",
+          "这么早就来了，看来迫不及待的人，又多了一个",
+          "再这样撩拨，就别怪我反客为主",
+          "刚才跑到哪里去了，过来让我看看",
+          "在公司被同事绊住了？你们公司是只有你一个人在工作么",
+          "人多的时候就挽着我，我会把你搂紧的",
+          "筹码早已握在你手中",
+          "总算来了，小狸花",
+          "不用费心翻日历去寻找节日，每一个夜晚，都值得一场狂欢",
+          "想让这里也沾上你的味道？那需要靠你自己努力",
+          "许愿我面前的你，永远活得恣意热烈",
+          "眼光不错",
+          "你的手比我的脸更软",
+          "这么直接？",
+          "你是我遇到过的，最复杂难解的问题",
+          "睡醒后就陪你，我还有一整晚醒着的时间，都留给你",
+          "难得今天能看到月亮，跟我走，我知道一个赏月的好去处",
+          "和你一起跨越明暗交界",
+          "一睁开眼就看到你的消息，的确惊喜",
+          "你可以多依赖我一点",
+          "没期待过什么季节，但和你一起赏花的季节，肯定不会无趣",
+          "你的品味……你以为我要说什么？",
+          "我不吃人，你可以再靠过来点",
+          "抓到一只扰乱我心绪的小猫",
+          "嗯，想把我抓走？",
+          "抱吧",
+          "只听语气，就知道你每次叫我都有些什么事",
+          "有事秦彻，没事也秦彻",
+          "故意在我睡觉的时间来找我？",
+          "又见面了，小狸花",
+          "枪里子弹都卡壳了，等会出去转转？",
+          "这就是安慰？奇怪的感觉",
+          "现在没精力陪你玩小猫抓人的游戏，你安静坐会儿。",
+          "只有衣服上的花不能送你，送的花和送花的人都可以归你",
+          "我很乐意",
+          "不许",
+          "我的目光一直在你身上，想躲也躲不开",
+          "有我在，就永远不会让你缺少笑容和愉悦",
+          "听着你的声音就很安心",
+          "以后有事找我这一个就够了",
+          "你亲自当饵，我很乐意上当",
+          "三个好气鸦连在一起，想表达什么心情？",
+          "那就过来握住我的手",
+          "原来不想松手的人，又多了一个",
+          "你在哪，我就在哪，倒过来也行",
+          "想玩什么？我奉陪",
+          "你的品味还挺独特",
+          "和你，我永远不缺时间",
+          "就算你不提，我也不会忘",
+          "看着你，就不觉得无聊",
+          "想找人聊天时，可以找我",
+          "送你的见面礼，别弄丢了",
+          "你的表情像是在打什么坏主意",
+          "再差的开局，我们也能种出自己的花",
+          "你在笼子外面看我的时候，是什么感觉",
+          "鸟笼囚禁即将发狂的野兽，陌生的兴奋，凌驾于你趋利避害的本能之上",
+          "他教过你，在靠近猎物的时候，要确保自己的安全",
+          "再跟乌鸦拌嘴，我会帮你",
+          "你的每个选择都让我好奇",
+          "心里住进了一只小猫",
+          "见到你，运气就算不错",
+          "原来夜有所思，日有所梦",
+          "任何手段都不适用于你",
+          "遇到困难，可以来找我",
+          "你的语气听起来真的很期待",
+          "你在就好",
+          "这是我的回礼",
+          "比起预支承诺，我更想把以后的事，交给以后的我们",
+          "嗯，我想",
+          "你抢你的小蛋糕，我抢我的",
+          "终于来了",
+          "等你的时间可以让不少人从地球上消失",
+          "共赴一场只为你我而来的圆满",
+          "长夜漫漫，专程赴约，只为与你共度良宵",
+          "夜色藏起所有心事，唯独藏不住望向你的目光",
+          "即便世界末日降临，我也守在你身旁",
+          "以血与剑立誓，灵魂相契，永不背叛",
+          "龙影陨落处，风漫山谷，龙栖于流云之间",
+          "我是秦彻",
+          "可惜我不在你身边",
+          "早，贪睡的小猫，还没醒呢",
+          "中午了，还不起？",
+          "晚上倒是精神了，嗯？",
+          "听起来像是有只小猫想我了",
+          "梅菲斯特想你了",
+          "赌注是你，我all in",
+          "想要勤俭持家？没那个必要，我的钱够你花",
+          "你这个作息可不行",
+          "我们当然会一直在一起",
+          "再贪心点也没问题",
+          "真拿你没办法",
+          "想要什么？说出来",
+          "想要吗？",
+          "这就够了？你还真容易满足",
+          "我的吻？",
+          "药苦？那你想用什么甜甜嘴？",
+          "生病了就乖乖吃药",
+          "身体不舒服？你的脸色看起来不是很好",
+          "给了你机会……你竟然只想对我做这些……",
+          "我的眼球很敏感，别吹了",
+          "这个距离看你的眼睛，更不想移开目光",
+          "你的眼神里有很多种渴望，最明显的那个是，想要驯服我",
+          "心情怎么样？怎么样都可以说给我听",
+          "嗯，你的特权",
+          "我没安慰过人，但可以满足面前这个沮丧小猫咪的一切愿望",
+          "提醒一句，我晚上不用睡觉，而你需要",
+          "有什么质疑，现在可以开始提了",
+          "你今天整晚的时间都是我的",
+          "看着我的眼睛，告诉我你想对我做的所有事",
+          "作乱的手离我眼睛这么近，没办法装作看不到",
+          "我要处理的事不多，你这一件，说吧，帮你解决",
+          "运动到后面没力气了？怎么越来越慢，在偷懒？",
+          "我的下颌线比你的人生规划还清晰？……不觉得你是在夸我",
+          "这只爪子，伸到它不该触碰的地方了",
+          "怎么一脸惊讶地看着我？",
+          "为什么心跳这么快，我以为你很清楚答案",
+          "其实不穿衣服的时候会更明显，我也不介意跟你分享",
+          "如果你的视线是子弹，那我的脖子附近，已经全是弹孔了",
+          "你还想从我的眼睛里找出什么，我的视线里只有你",
+          "在我餍足之前，我不会停下",
+          "祷告的声音不用那么大，我找得到你",
+          "你的自我反省很到位，但我觉得，你现在更需要的是鼓励",
+          "你不在的地方我不想适应",
+          "在我的世界里，没有只让你朝我跑过来的道理",
+          "因为可怜就要伸出援手，那是慈善家干的事",
+          "我晚上熬你，你白天熬我，没人能比我们更般配了",
+          "告诉我，怎么才能让你舒服",
+          "塔尔城也可以开满鲜花，只为一个人开放",
+          "力气是用在这种地方的？你的手还真是可怕，自己就会摸到这种地方",
+          "同生共死，可不像是诅咒，如果它真能让人永不分离，那诅咒，或许就是属于恶魔的生死相契的誓约",
+          "咬我，再用力点",
+          "靠上来，不用犹豫",
+          "左一个不行，右一个不许，你好凶啊",
+          "想让老公帮你对付谁",
+          "障眼法的小把戏，下次教你",
+          "你见过暗夜里的火把吗，它们会像心脏一样跳动，比任何灯火都生动",
+          "我会告诉神明，我要这份“孽缘”有个好结局",
+          "吵架可以，别吵输了自己生闷气",
+          "胜利女神会更眷顾幸运的人，但她不是每次都有空照看你手里的牌",
+          "听过一种说法吗，凌晨两点后还不睡的夜猫子，会变成饿猫",
+          "这么费神才能维护的关系，有必要保留吗？",
+          "那就简单一点，只在乎应该在乎的人",
+          "你和太阳一起出现，会让阳光也变得没那么讨厌",
+          "想见你，不需要什么理由",
+          "有人远道而来，她说不想看我输。所以，我赢了",
+          "我会永远强大，永远无所不能",
+          "真肉麻，还是别让你听见了",
+          "刚才好像有只小猫路过，还在我背上踩了一脚",
+          "现在的你拥有向我提任何要求的特权，哪怕是邀请我一起晒太阳也可以",
+          "不用担心，乌鸦也好，明年的今天也好，都是你的",
+          "现在是你的主场，如果不强势一点，是镇不住其他人的",
+          "强的人就应该永远强吗？",
+          "没有什么比靠自己调整好的状态更有力量，相信自己的能力",
+          "总会有人欣赏你本来的样子，比如我",
+          "灵魂相契，永不背叛",
+          "我永远，都会和你站在同一边",
+          "所以如果你想，就自己去闯，如果不快乐，就回到我身边",
+          "我说过，就算你是朵难养的花，我也会用心把你养得很好",
+          "一味讨好，只会让自己失去主动权",
+          "也许不是每个人都需要被理解",
+          "人终究只能靠自己的双脚站在这片土地上",
+          "不用勉强，累了就歇歇",
+          "别什么都压在自己身上，你又不是抗压器",
+          "不舒服不用强忍，我看得出你的情绪",
+          "想哭就哭，在我面前做你自己就可以",
+          "生命有限，更应该把时间花费在有趣的事物上面",
+          "我没有必须受人欢迎的义务，你喜欢就够了",
+          "这些除了让你的头更痛一点外，没有其他作用",
+          "你可以先在我这解决情绪，我再帮你解决问题",
+          "在意别人的眼光，会什么都做不好",
+          "要是觉得麻烦，索性让它自己发展",
+          "与其想东想西，内耗自己，不如用这个时间来思考一些世界难题，说不定想着想着，就睡着了",
+          "没有人应该单方面地跟上另一个人的节奏",
+          "接受保护不代表本身弱小",
+          "只是难，并不是做不到",
+          "老大不能说不行",
+          "有我作后盾可以肆意任性",
+          "这有什么输不起的",
+          "N109区是我的地盘，不过，现在看上去更像是你的地盘",
+          "别在意，我的就是你的",
+          "不听话的小狸花",
+          "做得很好，去炫耀吧",
+          "专注自己，或者专注我",
+          "很多事忍一时也不会风平浪静，只会越想越气",
+          "0528",
+          "今晚哄你睡（秦彻）",
+        ]
+      }
+    ]
+  };
 })(window.XY = window.XY || {});
 
 </script>
@@ -3931,7 +5011,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 (function (XY) {
   /* 干净版构建：不加载任何预设字卡、拍一拍、状态、座右铭、表情 */
   if (window.XY_CLEAN_BUILD) {
-    ['SEED_COMMON', 'SEED_LIBRARY', 'SEED_POKES', 'SEED_STATUSES', 'SEED_MOTTOS', 'SEED_EMOJIS', 'SEED_POKE_GROUPS', 'SEED_STATUS_GROUPS', 'SEED_GROUPS', 'SEED_QUICK_POKES'].forEach(function (k) {
+    ['SEED_COMMON', 'SEED_LIBRARY', 'SEED_CHARACTER_GROUPS', 'SEED_POKES', 'SEED_STATUSES', 'SEED_MOTTOS', 'SEED_EMOJIS', 'SEED_POKE_GROUPS', 'SEED_STATUS_GROUPS', 'SEED_GROUPS', 'SEED_QUICK_POKES'].forEach(function (k) {
       XY[k] = [];
     });
   }
@@ -3998,6 +5078,62 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   /* ---------- 角色 ---------- */
+  var CHARACTER_PRESET_VERSION = 1;
+
+  function seedPresetGroup(g) {
+    return {
+      id: uid('g'),
+      name: g.name,
+      color: g.color || '#9489a8',
+      weight: g.weight || 1,
+      keywords: (g.keywords || []).slice(),
+      enabled: true,
+      items: (g.items || []).map(function (t) { return { id: uid('i'), text: t, weight: 1, enabled: true }; })
+    };
+  }
+
+  function presetKey(text) {
+    return String(text || '').normalize('NFKC').toLowerCase().replace(/[\s，。！？、,.!?…~～;；:：\"'“”‘’（）()【】\[\]《》<>·\-—_]/g, '');
+  }
+
+  function presetGroupsFor(name) {
+    var map = XY.SEED_CHARACTER_GROUPS;
+    if (!map || typeof map !== 'object' || Array.isArray(map)) return [];
+    var list = map[String(name || '').trim()];
+    return Array.isArray(list) ? list : [];
+  }
+
+  /* 同名角色的个人版专属字卡：只补一次，避免用户删掉后每次重开又被塞回来。
+     如果已经有同名分组，只补齐缺少的条目，不重复塞。 */
+  function applyCharacterPresets(ch) {
+    if (!ch || !Array.isArray(ch.library)) return false;
+    if (Number(ch.presetVersion || 0) >= CHARACTER_PRESET_VERSION) return false;
+    var presets = presetGroupsFor(ch.name);
+    if (!presets.length) return false;
+    var added = false;
+    presets.forEach(function (pg) {
+      if (!pg || !pg.name) return;
+      var target = ch.library.filter(function (g) { return g && g.name === pg.name; })[0];
+      if (!target) {
+        ch.library.push(seedPresetGroup(pg));
+        added = true;
+        return;
+      }
+      if (!Array.isArray(target.items)) target.items = [];
+      var seen = {};
+      target.items.forEach(function (it) { if (it && it.text) seen[presetKey(it.text)] = true; });
+      (pg.items || []).forEach(function (t) {
+        var k = presetKey(t);
+        if (!k || seen[k]) return;
+        target.items.push({ id: uid('i'), text: t, weight: 1, enabled: true });
+        seen[k] = true;
+        added = true;
+      });
+    });
+    ch.presetVersion = CHARACTER_PRESET_VERSION;
+    return added;
+  }
+
   function seedGroups() {
     return (XY.SEED_LIBRARY || []).map(function (g) {
       return {
@@ -4156,6 +5292,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       messages: [],
       lastReadAt: Date.now(),
       moods: {},
+      dailyNoticeDate: '',
+      favoriteMsgs: [],
+      favoriteSeedDone: false,
+      nextFavoriteAt: 0,
       days: [],
       divine: [],
       asks: [],
@@ -4165,6 +5305,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!opts.emptyLibrary) {
       char.days = [{ id: uid('d'), title: '相遇', date: char.relation.since, type: 'anniversary' }];
     }
+    applyCharacterPresets(char);
     return char;
   }
 
@@ -4364,6 +5505,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!ch.relation.since) ch.relation.since = todayKey();
     if (!Array.isArray(ch.library)) ch.library = seedGroups();
     else ch.library = normalizeGroups(ch.library);
+    applyCharacterPresets(ch);
     if (!Array.isArray(ch.messages)) ch.messages = [];
     ch.messages = ch.messages.slice(-3000);
     if (typeof ch.lastReadAt !== 'number') ch.lastReadAt = Date.now();
@@ -4373,6 +5515,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!Array.isArray(ch.asks)) ch.asks = [];
     if (!Array.isArray(ch.moments)) ch.moments = [];
     if (typeof ch.momentsSeenAt !== 'number') ch.momentsSeenAt = 0;
+    if (typeof ch.dailyNoticeDate !== 'string') ch.dailyNoticeDate = '';
+    if (!Array.isArray(ch.favoriteMsgs)) ch.favoriteMsgs = [];
+    if (typeof ch.favoriteSeedDone !== 'boolean') ch.favoriteSeedDone = false;
+    if (typeof ch.nextFavoriteAt !== 'number') ch.nextFavoriteAt = 0;
     if (!ch.envelopes || typeof ch.envelopes !== 'object') ch.envelopes = { outbox: [], inbox: [] };
     if (!Array.isArray(ch.envelopes.outbox)) ch.envelopes.outbox = [];
     if (!Array.isArray(ch.envelopes.inbox)) ch.envelopes.inbox = [];
@@ -4414,7 +5560,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           type: 'preset', value: 'paper',
           scope: 'all', anim: 'none', dim: 0.18, position: 'center'
         },
-        customCss: '',
+
         schemes: [],
         bootHint: '正在建立链接…',
         grammar: {
@@ -4606,6 +5752,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
 
     /* 老数据的评论没记是谁发的：按角色锁死，别让名字随当前角色乱变 */
+    function removeFollowups(list) {
+      (list || []).forEach(function (p) {
+        if (!p) return;
+        if (Array.isArray(p.comments)) {
+          p.comments = p.comments.filter(function (c) { return !c || c.follow !== true; });
+        }
+        delete p.pendingFollowups;
+      });
+    }
+    removeFollowups(db.myMoments);
+    (db.characters || []).forEach(function (ch) { removeFollowups(ch.moments); });
+
     function lockCommentChars(list, fallbackId) {
       (list || []).forEach(function (p) {
         if (!p || !Array.isArray(p.comments)) return;
@@ -5165,6 +6323,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     normalizeGroups: normalizeGroups,
     rotateStatus: rotateStatus,
     normalizeCharacter: function (ch) { return normalizeCharacter(ch); },
+    applyCharacterPresets: applyCharacterPresets,
     seedLibrary: seedGroups,
     seedCommon: seedCommon,
     flattenPokes: flattenPokes,
@@ -5744,7 +6903,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     applyPalette(theme, s);
     applyBackground();
-    applyCustomCss();
   }
 
   function backgroundCss(bg) {
@@ -5781,15 +6939,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     dom.html.setAttribute('data-bg-anim', settingBg.anim || 'none');
   }
 
-  function applyCustomCss() {
-    var id = 'xy-custom-css';
-    var node = document.getElementById(id);
-    var css = (state.db.settings.customCss || '').trim();
-    if (!css) { if (node) node.remove(); return; }
-    if (!node) { node = document.createElement('style'); node.id = id; document.head.appendChild(node); }
-    node.textContent = css;
-  }
-
   /* ---------- 头部 ---------- */
   function paintAvatars() {
     paintAvatar(dom.partnerAvatar, state.db.partner);
@@ -5822,7 +6971,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       var members = (g.memberIds || []).map(charById).filter(Boolean);
       var totalPeople = members.length + 1;
       dom.partnerName.textContent = g.name || '群聊';
-      dom.partnerMeta.textContent = members.length ? totalPeople + ' 人' : '还没有人加入';
+      if (members.length) {
+        dom.partnerName.appendChild(el('span', 'who__count', totalPeople + ' 人'));
+        dom.partnerMeta.textContent = '';
+        dom.partnerMeta.hidden = true;
+      } else {
+        dom.partnerMeta.textContent = '还没有人加入';
+        dom.partnerMeta.hidden = false;
+      }
       var fake = { name: g.name || '群', avatar: g.avatar || (members[0] ? members[0].avatar : '') };
       paintAvatar(dom.partnerAvatar, fake);
       paintAvatar(dom.typingAvatar, fake);
@@ -5836,6 +6992,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var n = XY.util.daysBetween(since, new Date()) + 1;
     var status = db.partner.status || '在线';
     dom.partnerMeta.textContent = status + ' · 第 ' + Math.max(1, n) + ' 天';
+    dom.partnerMeta.hidden = false;
     paintAvatars();
     dom.typingLabel.textContent = (db.partner.name || '梦角') + ' 正在输入';
     document.title = (db.partner.name || '梦角') + ' · 传讯';
@@ -5922,11 +7079,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     var emptyHint = document.getElementById('empty-hint');
     if (emptyHint) {
-      var src = ENG().source || 'cards';
-      var hasCards = XY.engine.buildPool(state.db).length > 0;
-      emptyHint.textContent = (src === 'cards' && !hasCards)
-        ? '回复库还是空的，先去字卡库写几句。'
-        : '说点什么，让对话开始吧';
+      var hintText = '说点什么，让对话开始吧';
+      if (!GROUP()) {
+        var src = ENG().source || 'cards';
+        var hasCards = XY.engine.buildPool(state.db).length > 0;
+        if (src === 'cards' && !hasCards) hintText = '回复库还是空的，先去字卡库写几句。';
+      }
+      emptyHint.textContent = hintText;
     }
 
     if (opts.preserveScroll) {
@@ -5966,6 +7125,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (person && (person.partnerStickers || []).indexOf(m.image) >= 0) { m.sticker = true; return true; }
     if (db.partner && (db.partner.partnerStickers || []).indexOf(m.image) >= 0) { m.sticker = true; return true; }
     return false;
+  }
+
+  function quoteName(q) {
+    if (!q) return '';
+    if (q.sender === 'me') return (state.db.me && state.db.me.name) || '我';
+    var c = q.charId ? charById(q.charId) : null;
+    if (c && c.name) return c.name;
+    return (state.db.partner && state.db.partner.name) || '梦角';
   }
 
   function messageNode(m, isFirst) {
@@ -6008,7 +7175,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
       if (m.replyTo) {
         var qi = el('div', 'quote-in');
-        var who = m.replyTo.sender === 'me' ? (state.db.me.name || '我') : (person.name || '梦角');
+        var who = quoteName(m.replyTo);
         var preview = String(m.replyTo.text || '').replace(/\s+/g, ' ').trim();
         if (!preview) preview = '[图片]';
         qi.appendChild(el('span', 'quote-in__who', who + '：'));
@@ -6141,9 +7308,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         state.db.walletLog = state.db.walletLog || [];
         if (payer && !p.prepaid) {
           payer.balance = Math.round(((payer.balance || 0) - amt) * 100) / 100;
-          state.db.walletLog.unshift({ at: Date.now(), amount: -amt, who: payer.id, charId: payer.id, note: '转给你' });
+          state.db.walletLog.unshift({ at: Date.now(), amount: -amt, who: payer.id, charId: payer.id, peer: 'me', note: '转给你' });
         }
-        state.db.walletLog.unshift({ at: Date.now(), amount: amt, who: 'me', charId: (p.charId || m.charId), note: p.kind === 'redpacket' ? '收到红包' : '收到转账' });
+        state.db.walletLog.unshift({ at: Date.now(), amount: amt, who: 'me', charId: (p.charId || m.charId), peer: (p.charId || m.charId), note: p.kind === 'redpacket' ? '收到红包' : '收到转账' });
         XY.store.saveSoon(state.db);
         render();
         XY.toast('已收款 ¥' + p.amount, 'info', 1600);
@@ -6166,17 +7333,154 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
   }
 
-  function jumpTo(id) {
-    var idx = state.db.messages.findIndex(function (m) { return String(m.id) === String(id); });
-    if (idx < 0) { XY.toast('这条消息已经不在当前范围内了'); return; }
-    var need = state.db.messages.length - idx + 2;
+  function jumpToIndex(idx) {
+    var msgs = MSGS();
+    if (idx < 0 || idx >= msgs.length) return;
+    var need = msgs.length - idx + 2;
     if (need > state.pageSize) {
       state.pageSize = need + 20;
       render({ preserveScroll: false, instant: true });
-      requestAnimationFrame(function () { highlight(id); });
+      requestAnimationFrame(function () { highlight(msgs[idx].id); });
     } else {
-      highlight(id);
+      highlight(msgs[idx].id);
     }
+  }
+
+  function jumpTo(id) {
+    var msgs = MSGS();
+    var idx = msgs.findIndex(function (m) { return String(m.id) === String(id); });
+    if (idx < 0) { XY.toast('这条消息已经不在当前范围内了'); return; }
+    jumpToIndex(idx);
+  }
+
+  /* ---------- 查找聊天记录 ---------- */
+  function searchSender(m) {
+    if (m.sender === 'me') return (state.db.me && state.db.me.name) || '我';
+    if (m.sender === 'system') return '系统';
+    var c = m.charId ? charById(m.charId) : null;
+    return (c && c.name) || (state.db.partner && state.db.partner.name) || '梦角';
+  }
+
+  function searchTextOf(m) {
+    if (!m) return '';
+    if (m.text) return String(m.text);
+    if (m.type === 'poke') return '拍了拍';
+    if (m.image) return m.sticker ? '[表情]' : '[图片]';
+    return '';
+  }
+
+  function appendSearchSnippet(node, text, query) {
+    var lower = text.toLowerCase();
+    var q = query.toLowerCase();
+    var at = lower.indexOf(q);
+    if (at < 0) {
+      node.textContent = text.length > 72 ? text.slice(0, 72) + '…' : text;
+      return;
+    }
+    var start = Math.max(0, at - 20);
+    var end = Math.min(text.length, at + query.length + 42);
+    if (end - start < 68) end = Math.min(text.length, start + 68);
+    if (start > 0) node.appendChild(document.createTextNode('…'));
+    node.appendChild(document.createTextNode(text.slice(start, at)));
+    var mark = el('mark', null, text.slice(at, at + query.length));
+    node.appendChild(mark);
+    node.appendChild(document.createTextNode(text.slice(at + query.length, end)));
+    if (end < text.length) node.appendChild(document.createTextNode('…'));
+  }
+
+  function openSearch() {
+    var msgs = MSGS();
+    var wrap = el('div', 'chat-search');
+    var input = el('input', 'input chat-search__input');
+    input.type = 'search';
+    input.placeholder = '搜索聊天记录';
+    input.setAttribute('aria-label', '搜索聊天记录');
+    wrap.appendChild(input);
+
+    var dateLabel = el('div', 'chat-search__label', '跳到某一天');
+    wrap.appendChild(dateLabel);
+    var datebar = el('div', 'chat-search__datebar');
+    var dateInput = el('input', 'input chat-search__date');
+    dateInput.type = 'date';
+    dateInput.setAttribute('aria-label', '选择日期跳转');
+    var jump = el('button', 'btn btn--sm', '跳转');
+    jump.type = 'button';
+    datebar.appendChild(dateInput);
+    datebar.appendChild(jump);
+    wrap.appendChild(datebar);
+
+    var count = el('div', 'chat-search__count');
+    wrap.appendChild(count);
+    var list = el('div', 'chat-search__results');
+    wrap.appendChild(list);
+
+    if (msgs.length) {
+      var first = msgs[0];
+      var last = msgs[msgs.length - 1];
+      dateInput.min = dayKeyOf(first.createdAt || Date.now());
+      dateInput.max = dayKeyOf(last.createdAt || Date.now());
+      dateInput.value = dayKeyOf(last.createdAt || Date.now());
+    } else {
+      dateInput.disabled = true;
+      jump.disabled = true;
+    }
+
+    function jumpToDate() {
+      var value = dateInput.value;
+      if (!value) { XY.toast('先选一个日期'); return; }
+      var listMsgs = MSGS();
+      var idx = listMsgs.findIndex(function (m) { return dayKeyOf(m.createdAt || Date.now()) === value; });
+      if (idx < 0) { XY.toast('这一天没有聊天记录'); return; }
+      XY.panels.close();
+      jumpToIndex(idx);
+    }
+
+    function renderResults() {
+      var query = input.value.trim();
+      list.innerHTML = '';
+      count.textContent = '';
+      if (!query) return;
+      var matches = [];
+      var all = MSGS();
+      var q = query.toLowerCase();
+      for (var i = all.length - 1; i >= 0; i--) {
+        var m = all[i];
+        if (!m || m.recalled) continue;
+        var text = searchTextOf(m);
+        if (!text) continue;
+        if (text.toLowerCase().indexOf(q) < 0) continue;
+        matches.push(m);
+      }
+      count.textContent = matches.length ? ('找到 ' + matches.length + ' 条') : '没有找到相关聊天记录';
+      matches.slice(0, 120).forEach(function (m) {
+        var hit = el('button', 'chat-search__hit');
+        hit.type = 'button';
+        var ts = m.createdAt || Date.now();
+        var meta = searchSender(m) + ' · ' + XY.util.fmtDayLabel(ts) + ' ' + XY.util.fmtTime(ts);
+        hit.appendChild(el('div', 'chat-search__meta', meta));
+        var textNode = el('div', 'chat-search__text');
+        appendSearchSnippet(textNode, searchTextOf(m), query);
+        hit.appendChild(textNode);
+        hit.addEventListener('click', function () {
+          XY.panels.close();
+          jumpTo(m.id);
+        });
+        list.appendChild(hit);
+      });
+    }
+
+    var timer = null;
+    input.addEventListener('input', function () {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(renderResults, 120);
+    });
+    jump.addEventListener('click', jumpToDate);
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); if (timer) { clearTimeout(timer); timer = null; } renderResults(); }
+    });
+
+    XY.panels.customSheet('查找聊天记录', wrap);
+    setTimeout(function () { try { input.focus(); } catch (e) {} }, 180);
   }
 
   function highlight(id) {
@@ -6194,9 +7498,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function currentQuote() { return state.quote; }
 
   function setQuote(m) {
-    state.quote = m ? { id: m.id, sender: m.sender, text: m.text || (m.image ? '[图片]' : '') } : null;
+    state.quote = m ? { id: m.id, sender: m.sender, charId: m.charId || null, text: m.text || (m.image ? '[图片]' : '') } : null;
     if (!state.quote) { dom.quote.hidden = true; return; }
-    var who = state.quote.sender === 'me' ? (state.db.me.name || '我') : (state.db.partner.name || '梦角');
+    var who = quoteName(state.quote);
     dom.quoteText.textContent = who + '：' + (state.quote.text || '[图片]');
     dom.quote.hidden = false;
     dom.input.focus();
@@ -6469,6 +7773,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
   }
 
+  function vibratePoke() {
+    try { if (navigator.vibrate) navigator.vibrate(35); } catch (e) {}
+  }
+
   function sendPoke(act) {
     var db = state.db;
     var text = act || (((db.partner.pokes || db.pokes || [])[0]) || '拍了拍你');
@@ -6486,6 +7794,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     XY.store.saveSoon(db);
     appendRendered(msg);
     playTick('send');
+    vibratePoke();
     scheduleReply('', { count: 1, noQuote: true });
   }
 
@@ -6524,7 +7833,75 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     XY.store.saveSoon(db);
     appendRendered(msg);
     playTick('send');
+    vibratePoke();
     scheduleReply('', { count: 1, noQuote: true });
+  }
+
+  /* ---------- 梦角随机收藏我的话 ---------- */
+  function favoriteGap() {
+    return (0.5 + Math.random() * 7.5) * 3600 * 1000;
+  }
+
+  function myTextMessages(ch) {
+    return (ch.messages || []).filter(function (m) {
+      return m && m.sender === 'me' && m.text && !m.recalled && m.id;
+    });
+  }
+
+  function favoriteAtAfter(m, now) {
+    var start = (Number(m.createdAt) || now) + 60 * 1000;
+    var end = Math.min(now, start + 7 * 24 * 3600 * 1000);
+    if (end <= start) return now;
+    return Math.round(start + Math.random() * (end - start));
+  }
+
+  function favoriteTick() {
+    var db = state.db;
+    if (!db || !Array.isArray(db.characters)) return;
+    var now = Date.now();
+    var changed = false;
+    db.characters.forEach(function (ch) {
+      if (!ch) return;
+      if (!Array.isArray(ch.favoriteMsgs)) { ch.favoriteMsgs = []; changed = true; }
+      if (typeof ch.favoriteSeedDone !== 'boolean') { ch.favoriteSeedDone = false; changed = true; }
+      var had = {};
+      ch.favoriteMsgs.forEach(function (f) {
+        if (f && f.messageId) had[f.messageId] = true;
+      });
+      var candidates = myTextMessages(ch).filter(function (m) { return !had[m.id]; });
+
+      if (!ch.favoriteSeedDone) {
+        ch.favoriteSeedDone = true;
+        changed = true;
+        if (candidates.length > 1) {
+          var seedCount = Math.min(candidates.length - 1, Math.random() < 0.35 ? 2 : 1);
+          for (var i = 0; i < seedCount; i++) {
+            var pick = candidates.splice(Math.floor(Math.random() * candidates.length), 1)[0];
+            ch.favoriteMsgs.push({ messageId: pick.id, at: favoriteAtAfter(pick, now) });
+          }
+        }
+        if (typeof ch.nextFavoriteAt !== 'number') ch.nextFavoriteAt = now + favoriteGap();
+        return;
+      }
+
+      if (typeof ch.nextFavoriteAt !== 'number' || ch.nextFavoriteAt <= 0) {
+        ch.nextFavoriteAt = now + favoriteGap();
+        changed = true;
+        return;
+      }
+      if (now < ch.nextFavoriteAt) return;
+
+      if (candidates.length <= 1) {
+        ch.nextFavoriteAt = now + favoriteGap();
+        changed = true;
+        return;
+      }
+      var chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      ch.favoriteMsgs.push({ messageId: chosen.id, at: now });
+      ch.nextFavoriteAt = now + favoriteGap();
+      changed = true;
+    });
+    if (changed) XY.store.saveSoon(db);
   }
 
   function openCustomPokeSheet(ch) {
@@ -6640,6 +8017,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       XY.store.saveSoon(db);
       appendRendered(selfMsg);
       playTick('send');
+      vibratePoke();
       return;
     }
     if (!ch) return;
@@ -7115,7 +8493,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!members.length) return;
 
     var tiles = [{ name: db.me.name || '我', avatar: db.me.avatar || '' }].concat(members.map(function (c) {
-      return { name: c.name || '梦角', avatar: c.avatar || '' };
+      return { id: c.id, name: c.name || '梦角', avatar: c.avatar || '' };
     }));
     var total = tiles.length;
 
@@ -7142,6 +8520,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var body = el('div', 'callwin__body');
     tiles.slice(0, 4).forEach(function (t) {
       var tile = el('div', 'gcall__tile');
+      if (t.id) tile.dataset.charId = t.id;
       var av = el('div', 'gcall__avatar');
       if (t.avatar) { var im = el('img'); im.src = t.avatar; av.appendChild(im); }
       else av.textContent = (t.name || '梦角').slice(0, 1);
@@ -7266,6 +8645,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if (members.length > 1 && Math.random() < 0.35) {
           var miss = members[Math.floor(Math.random() * members.length)];
           XY.toast((miss.name || '群成员') + ' 暂时没接', 'info', 2200);
+          var missTile = body.querySelector('.gcall__tile[data-char-id="' + miss.id + '"]');
+          if (missTile) missTile.remove();
         }
       }, 900 + Math.random() * 900);
     }
@@ -7899,6 +9280,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           if (GROUP() && state.groupId === g.id) render();
           else if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
           if (msg.type !== 'poke') playTick('receive');
+          else vibratePoke();
           if ((ch.engine && ch.engine.notify) && (document.hidden || !(GROUP() && state.groupId === g.id) || (XY.router && XY.router.current !== 'chat'))) {
             XY.notify(g.name || '群聊', nm + '：' + (pm.text || (pm.image ? '[图片]' : '发来一条消息')), 'g:' + g.id);
           }
@@ -7959,6 +9341,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         amount: -amt,
         who: payer.id,
         charId: payer.id,
+        peer: 'me',
         note: isRed ? '给你发红包' : '转给你'
       });
       (targetMsgs || MSGS()).push({
@@ -8078,6 +9461,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       playTick('receive');
       if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
     }
+    if (msg.type === 'poke') vibratePoke();
     var notifyOn = (targetChar && targetChar.engine ? targetChar.engine : ENG()).notify;
     if (notifyOn && (document.hidden || !here || (XY.router && XY.router.current !== 'chat'))) {
       XY.notify((targetChar && targetChar.name) || '梦角', pm.text || (pm.image ? '[图片]' : '发来一条消息'), 'c:' + ((targetChar && targetChar.id) || ''));
@@ -8130,6 +9514,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           playTick('receive');
           if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
         }
+        if (msg.type === 'poke') vibratePoke();
         if (engine.notify && (document.hidden || !here)) {
           XY.notify(ch.name || '梦角', pm.text || (pm.image ? '[图片]' : '发来一条消息'), 'c:' + ch.id);
         }
@@ -8189,6 +9574,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if (GROUP() && state.groupId === g.id) render();
         else if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
         if (pm.kind !== 'poke') playTick('receive');
+        else vibratePoke();
         if (ch.engine && ch.engine.notify && (document.hidden || !(GROUP() && state.groupId === g.id) || (XY.router && XY.router.current !== 'chat'))) {
           XY.notify(g.name || '群聊', nm + '：' + (pm.text || (pm.image ? '[图片]' : '发来一条消息')), 'g:' + g.id);
         }
@@ -8301,79 +9687,37 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     if (tab === 'tools') {
       var toolsBody = el('div', 'tray__body');
-      toolsBody.appendChild(el('div', 'tray__label', '发送'));
-      var sendGrid = el('div', 'tray__grid');
+      var toolsGrid = el('div', 'tray__tools');
 
-      var imgBtn = el('button', 'tray__poke');
-      imgBtn.type = 'button';
-      imgBtn.innerHTML = '<svg class="ico"><use href="#i-image"/></svg>';
-      imgBtn.appendChild(el('span', null, '图片'));
-      imgBtn.addEventListener('click', function () {
-        dom.tray.hidden = true;
-        openImageSourceSheet();
-      });
-      sendGrid.appendChild(imgBtn);
-
-      var pktBtn = el('button', 'tray__poke');
-      pktBtn.type = 'button';
-      pktBtn.innerHTML = '<svg class="ico"><use href="#i-coin"/></svg>';
-      pktBtn.appendChild(el('span', null, '红包'));
-      pktBtn.addEventListener('click', function () {
-        dom.tray.hidden = true;
-        packetSheet();
-      });
-      sendGrid.appendChild(pktBtn);
-
-      var batchBtn = el('button', 'tray__poke');
-      batchBtn.type = 'button';
-      batchBtn.innerHTML = '<svg class="ico"><use href="#i-layer"/></svg>';
-      batchBtn.appendChild(el('span', null, '批量'));
-      batchBtn.addEventListener('click', function () {
-        dom.tray.hidden = true;
-        batchSheet();
-      });
-      sendGrid.appendChild(batchBtn);
-
-      var askBtn = el('button', 'tray__poke');
-      askBtn.type = 'button';
-      askBtn.innerHTML = '<svg class="ico"><use href="#i-ask"/></svg>';
-      askBtn.appendChild(el('span', null, '提问'));
-      askBtn.addEventListener('click', function () {
-        dom.tray.hidden = true;
-        XY.panels.open('play');
-      });
-      sendGrid.appendChild(askBtn);
-      toolsBody.appendChild(sendGrid);
-
-      toolsBody.appendChild(el('div', 'tray__label', '动作'));
-      var acts = el('div', 'tray__grid');
-
-      var pokeBtn = el('button', 'tray__poke');
-      pokeBtn.type = 'button';
-      pokeBtn.appendChild(el('span', null, '拍一拍'));
-      pokeBtn.addEventListener('click', function () {
-        dom.tray.hidden = true;
-        pokeAvatar('them');
-      });
-      acts.appendChild(pokeBtn);
-      toolsBody.appendChild(acts);
-
-      toolsBody.appendChild(el('div', 'tray__label', '更多'));
-      var moreGrid = el('div', 'tray__grid tray__grid--menu');
-      var moreItems = (GROUP() ? [{ action: 'groupInfo', icon: 'i-users', name: '群成员' }] : [])
-        .concat(XY.MENU || []);
-      moreItems.forEach(function (item) {
-        var b = el('button', 'tray__poke');
+      function toolTile(icon, label, fn) {
+        var b = el('button', 'tray__tool');
         b.type = 'button';
-        b.innerHTML = '<svg class="ico"><use href="#' + item.icon + '"/></svg>';
-        b.appendChild(el('span', null, item.name));
+        b.innerHTML = '<svg class="ico"><use href="#' + icon + '"/></svg>';
+        b.appendChild(el('span', 'tray__tool-label', label));
         b.addEventListener('click', function () {
           dom.tray.hidden = true;
-          XY.panels.open(item.action);
+          fn();
         });
-        moreGrid.appendChild(b);
+        return b;
+      }
+
+      toolsGrid.appendChild(toolTile('i-image', '图片', openImageSourceSheet));
+      toolsGrid.appendChild(toolTile('i-coin', '红包', packetSheet));
+      toolsGrid.appendChild(toolTile('i-layer', '批量', batchSheet));
+      toolsGrid.appendChild(toolTile('i-ask', '提问', function () { XY.panels.open('play'); }));
+      toolsGrid.appendChild(toolTile('i-sparkle', '拍一拍', function () { pokeAvatar('them'); }));
+      toolsGrid.appendChild(toolTile('i-search', '聊天记录', openSearch));
+
+      var moreItems = (GROUP() ? [{ action: 'groupInfo', icon: 'i-users', name: '群成员' }] : [])
+        .concat(XY.MENU || []);
+      if (GROUP()) {
+        moreItems = moreItems.filter(function (item) { return item.action !== 'library'; });
+      }
+      moreItems.forEach(function (item) {
+        toolsGrid.appendChild(toolTile(item.icon, item.name, function () { XY.panels.open(item.action); }));
       });
-      toolsBody.appendChild(moreGrid);
+
+      toolsBody.appendChild(toolsGrid);
       dom.tray.appendChild(toolsBody);
       return;
     }
@@ -8872,7 +10216,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     targetMsgs.push(msg);
     db.me.balance = Math.round(((db.me.balance || 0) - amt) * 100) / 100;
     db.walletLog = db.walletLog || [];
-    db.walletLog.unshift({ at: Date.now(), amount: -amt, who: 'me', charId: targetChar.id, note: msg.packet.note });
+    db.walletLog.unshift({ at: Date.now(), amount: -amt, who: 'me', charId: targetChar.id, peer: targetChar.id, note: msg.packet.note });
     XY.store.saveSoon(db);
     appendRendered(msg);
     playTick('send');
@@ -8886,7 +10230,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       var ch = (db.characters || []).filter(function (c) { return c.id === msg.packet.charId; })[0];
       if (ch) {
         ch.balance = Math.round(((ch.balance || 0) + amt) * 100) / 100;
-        db.walletLog.unshift({ at: Date.now(), amount: amt, who: ch.id, charId: ch.id, note: '收到' + (kind === 'transfer' ? '转账' : '红包') });
+        db.walletLog.unshift({ at: Date.now(), amount: amt, who: ch.id, charId: ch.id, peer: 'me', note: '收到' + (kind === 'transfer' ? '转账' : '红包') });
       }
       XY.store.saveSoon(db);
       var here = XY.router && XY.router.current === 'chat' && MSGS() === targetMsgs;
@@ -8918,7 +10262,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
               p.opened = true;
               ch.balance = Math.round(((ch.balance || 0) + pendingAmt) * 100) / 100;
               db.walletLog = db.walletLog || [];
-              db.walletLog.unshift({ at: now, amount: pendingAmt, who: ch.id, charId: ch.id, note: '收到' + (p.kind === 'transfer' ? '转账' : '红包') });
+              db.walletLog.unshift({ at: now, amount: pendingAmt, who: ch.id, charId: ch.id, peer: 'me', note: '收到' + (p.kind === 'transfer' ? '转账' : '红包') });
               changed = true;
             }
           }
@@ -8933,12 +10277,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           if (payer && p.prepaid && amt > 0) {
             payer.balance = Math.round(((payer.balance || 0) + amt) * 100) / 100;
             db.walletLog = db.walletLog || [];
-            db.walletLog.unshift({ at: now, amount: amt, who: payer.id, charId: payer.id, note: note });
+            db.walletLog.unshift({ at: now, amount: amt, who: payer.id, charId: payer.id, peer: 'me', note: note });
           }
         } else if (amt > 0) {
           db.me.balance = Math.round(((db.me.balance || 0) + amt) * 100) / 100;
           db.walletLog = db.walletLog || [];
-          db.walletLog.unshift({ at: now, amount: amt, who: 'me', charId: p.charId || ch.id, note: note });
+          db.walletLog.unshift({ at: now, amount: amt, who: 'me', charId: p.charId || ch.id, peer: p.charId || ch.id, note: note });
         }
         changed = true;
       });
@@ -9079,6 +10423,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
     var topMe = document.getElementById('top-me');    var moreBtn = document.getElementById('btn-more');
     if (moreBtn) moreBtn.addEventListener('click', function () { openTray('tools'); });
+
 
     document.getElementById('quote-cancel').addEventListener('click', function () { setQuote(null); });
 
@@ -9230,6 +10575,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     paintHeader: paintHeader,
     send: send,
     sendPoke: sendPoke,
+    favoriteTick: favoriteTick,
     sendImage: sendImage,
     onCameraPhoto: onCameraPhoto,
     setQuote: setQuote,
@@ -9277,8 +10623,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   /* 朋友圈自动发帖、互动、浏览间隔：5分钟 ~ 72小时 */
   var MOMENT_GAP_MIN = 5 * 60 * 1000;
   var MOMENT_GAP_MAX = 72 * 3600 * 1000;
+  var MOMENT_QUICK_MIN = 8 * 1000;
+  var MOMENT_QUICK_MAX = 25 * 1000;
   function momentGap() {
     return MOMENT_GAP_MIN + Math.random() * (MOMENT_GAP_MAX - MOMENT_GAP_MIN);
+  }
+  function quickGap() {
+    return MOMENT_QUICK_MIN + Math.random() * (MOMENT_QUICK_MAX - MOMENT_QUICK_MIN);
+  }
+  function momentSettings() {
+    return { auto: true, quick: true, reply: true };
   }
 
   function el(tag, cls, text) {
@@ -9408,8 +10762,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   function charOf(who) {
-    if (!who || who === 'me') return null;
-    if (who === 'them') return C();
+    if (!who || who === 'me' || who === 'them') return null;
     return byId(who) || (state.db.characters || []).filter(function (c) { return c.name === who; })[0] || null;
   }
 
@@ -9513,6 +10866,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       var kind = act.getAttribute('data-act');
       if (kind === 'like') toggleLike(id);
       else if (kind === 'comment') openCommentInput(id);
+      else if (kind === 'reply') openCommentInput(id, Number(act.dataset.cidx));
       else if (kind === 'del') removePost(id);
       else if (kind === 'img') XY.panels.lightbox(act.dataset.src);
       else if (kind === 'author') {
@@ -9757,7 +11111,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     render();
   }
 
-  function addComment(id, payload) {
+  function addComment(id, payload, replyCharId) {
     var hit = findPost(id);
     if (!hit) return;
     hit.p.comments = hit.p.comments || [];
@@ -9768,18 +11122,51 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     hit.p.comments.push(c);
     save();
     render();
-    scheduleReplyToMyComment(hit.p.id);
+    scheduleReplyToMyComment(hit.p.id, replyCharId);
   }
 
-  function openCommentInput(id) {
+  function openCommentInput(id, replyIndex) {
     var node = dom.feed.querySelector('.moment[data-id="' + id + '"]');
     if (!node) return;
+    var hit = findPost(id);
+    var replyName = '';
+    var replyCharId = '';
+    if (hit && typeof replyIndex === 'number' && hit.p.comments && hit.p.comments[replyIndex]) {
+      var targetC = hit.p.comments[replyIndex];
+      if (targetC.who !== 'me') {
+        var targetChar = (targetC.charId ? byId(targetC.charId) : null) || charOf(targetC.who) || hit.owner || null;
+        replyName = targetChar ? (targetChar.name || '梦角') : nameOf(targetC.who, hit.owner || null);
+        replyCharId = targetChar ? targetChar.id : '';
+      }
+    }
     var box = el('div', 'moment__comment-box');
+    var replyBar = null;
     var row = el('div', 'moment__comment-row');
 
     var input = el('input', 'input');
-    input.placeholder = '说点什么…';
+    input.placeholder = replyName ? ('回复 ' + replyName + '…') : '说点什么…';
     row.appendChild(input);
+
+    function syncReplyBar() {
+      if (replyBar) { replyBar.remove(); replyBar = null; }
+      if (!replyName) {
+        input.placeholder = '说点什么…';
+        return;
+      }
+      replyBar = el('div', 'moment__replybar');
+      replyBar.appendChild(el('span', null, '回复 ' + replyName));
+      var x = el('button', 'moment__replybar-x', '×');
+      x.type = 'button';
+      x.setAttribute('aria-label', '取消回复');
+      x.addEventListener('click', function () {
+        replyName = '';
+        replyCharId = '';
+        syncReplyBar();
+        input.focus();
+      });
+      replyBar.appendChild(x);
+      box.insertBefore(replyBar, row);
+    }
 
     var emojiBtn = el('button', 'moment__cbtn', '☺');
     emojiBtn.type = 'button';
@@ -9795,6 +11182,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var send = el('button', 'btn btn--sm btn--primary', '发送');
     row.appendChild(send);
     box.appendChild(row);
+    syncReplyBar();
 
     var picker = el('div', 'moment__comment-picker');
     picker.hidden = true;
@@ -9845,7 +11233,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         };
         b.appendChild(img);
         b.addEventListener('click', function () {
-          addComment(id, { image: src });
+          var payload = { image: src };
+          if (replyName) payload.replyTo = replyName;
+          addComment(id, payload, replyCharId);
           box.remove();
         });
         grid.appendChild(b);
@@ -9871,7 +11261,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     function submit() {
       var text = input.value.trim();
       if (!text) return;
-      addComment(id, text);
+      var payload = replyName ? { text: text, replyTo: replyName } : text;
+      addComment(id, payload, replyCharId);
       box.remove();
     }
     send.addEventListener('click', submit);
@@ -9968,7 +11359,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         likeLine.appendChild(document.createTextNode(post.likes.map(function (w) { return nameOf(w, owner); }).join('、')));
         box.appendChild(likeLine);
       }
-      (post.comments || []).forEach(function (c) {
+      (post.comments || []).forEach(function (c, idx) {
         var line = el('div', 'moment__comment');
         var prefix = nameOf(c.who, c.charId ? byId(c.charId) : owner);
         if (c.replyTo) prefix += ' 回复 ' + c.replyTo;
@@ -9979,6 +11370,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           line.appendChild(im);
         } else {
           line.appendChild(document.createTextNode(c.text || ''));
+        }
+        if (c.who !== 'me') {
+          line.dataset.act = 'reply';
+          line.dataset.cidx = String(idx);
+          line.style.cursor = 'pointer';
+          var rbtn = el('button', 'moment__reply', '回复');
+          rbtn.type = 'button';
+          rbtn.setAttribute('data-act', 'reply');
+          rbtn.dataset.cidx = String(idx);
+          rbtn.setAttribute('aria-label', '回复这条评论');
+          line.appendChild(rbtn);
         }
         box.appendChild(line);
       });
@@ -10102,6 +11504,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
 
     XY.panels.customSheet('发表', root);
+    renderComposeThumbs();
   }
 
   function renderComposeThumbs() {
@@ -10128,31 +11531,57 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
   }
 
-  /* 你发完之后，各个角色分别来点赞 / 评论；5分钟~72小时内，会落盘，关掉 App 再开也会继续 */
+  /* 你发完之后，当前角色 8~25 秒内先来一次回应，其余角色 5分钟~72小时内随机来。
+     预约数据会落盘，关掉 App 再开也会继续。 */
   function scheduleReactions(postId) {
     var post = findMoment(postId);
     if (!post) return;
+    var cfg = momentSettings();
+    if (!cfg.auto) {
+      post.pendingReactions = [];
+      save();
+      return;
+    }
     var chars = (state.db.characters || []).slice();
+    var quickChar = null;
+    if (cfg.quick && chars.length) {
+      quickChar = C();
+      if (!quickChar || !chars.some(function (c) { return c.id === quickChar.id; })) quickChar = chars[0];
+    }
+    var now = Date.now();
     post.pendingReactions = chars.map(function (ch) {
-      return { charId: ch.id, at: Date.now() + momentGap() };
+      var isQuick = !!(quickChar && ch.id === quickChar.id);
+      return { charId: ch.id, at: now + (isQuick ? quickGap() : momentGap()), quick: isQuick };
     });
     save();
+    var quickEntry = post.pendingReactions.filter(function (r) { return r.quick; })[0];
+    if (quickEntry) {
+      setTimeout(function () {
+        if (XY.moments && XY.moments.tickReactions) XY.moments.tickReactions();
+      }, Math.max(1000, quickEntry.at - Date.now() + 1200));
+    }
   }
 
   function tickReactions() {
     if (!state.db) return;
+    var cfg = momentSettings();
     var now = Date.now();
     var changed = false;
     (state.db.myMoments || []).forEach(function (post) {
-      if (!post || !Array.isArray(post.pendingReactions) || !post.pendingReactions.length) return;
-      var due = [];
-      post.pendingReactions = post.pendingReactions.filter(function (r) {
-        if (r && r.at <= now) { due.push(r); return false; }
-        return true;
-      });
-      if (!due.length) return;
-      changed = true;
-      due.forEach(function (r) { reactOnce(post.id, r.charId); });
+      if (!post) return;
+
+      if (Array.isArray(post.pendingReactions) && post.pendingReactions.length && cfg.auto) {
+        var due = [];
+        post.pendingReactions = post.pendingReactions.filter(function (r) {
+          if (r && r.at <= now) { due.push(r); return false; }
+          return true;
+        });
+        if (due.length) {
+          changed = true;
+          due.forEach(function (r) { reactOnce(post.id, r.charId, !!r.quick); });
+        }
+      }
+
     });
     if (changed) save();
   }
@@ -10161,10 +11590,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return (state.db.myMoments || []).filter(function (p) { return p.id === postId; })[0];
   }
 
-  function reactOnce(postId, charId) {
+  function reactOnce(postId, charId, quick) {
     var ch = byId(charId);
     var post = findMoment(postId);
-    if (!ch || !post) return;
+    if (!ch || !post || !momentSettings().auto) return;
 
     /* 来过就算一次浏览 */
     state.db.momentViews = state.db.momentViews || [];
@@ -10172,13 +11601,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     state.db.momentViews = state.db.momentViews.slice(-400);
 
     var didLike = false;
-    if (Math.random() < 0.5) {
+    if (quick || Math.random() < 0.5) {
       post.likes = post.likes || [];
       if (post.likes.indexOf(charId) < 0) { post.likes.push(charId); didLike = true; }
     }
 
     var commented = false;
-    if (Math.random() < 0.5) {
+    if (quick || Math.random() < 0.5) {
       commented = addCharComment(postId, ch);
     }
 
@@ -10189,12 +11618,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
   }
 
-  function addCharComment(postId, ch, follow) {
+  function addCharComment(postId, ch) {
     var post = findMoment(postId);
     if (!post) return false;
     post.comments = post.comments || [];
     var pool = cardPool(ch);
-    var entry = { who: 'them', charId: ch.id, at: Date.now(), follow: !!follow };
+    var entry = { who: 'them', charId: ch.id, at: Date.now() };
 
     /* 只有表情图或字卡能作为评论；都没有就不硬凑 */
     var stickers = ch.partnerStickers || [];
@@ -10206,28 +11635,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       return false;
     }
 
-    /* 只有我真的在这条动态下评论过，追评才可能是「回复 我」 */
-    var mine = (post.comments || []).some(function (x) { return x.who === 'me'; });
-    if (follow && mine && Math.random() < 0.3) entry.replyTo = state.db.me.name || '我';
     post.comments.push(entry);
+    ensureView(postId, ch.id, entry.at);
     save();
     if (XY.router.current === 'moments') render();
     return true;
   }
 
-  /* 我评论之后，这条动态的角色可能来回我（在谁的地盘就由谁来，其余随机） */
-  function scheduleReplyToMyComment(postId) {
-    if (Math.random() > 0.5) return;
+  /* 我评论之后，这条动态的角色来回我：角色自己的动态由主人回；我的动态由最近评论的角色回。 */
+  function scheduleReplyToMyComment(postId, preferCharId) {
+    if (!momentSettings().reply) return;
     var hit = findPost(postId);
     if (!hit) return;
     var chars = (state.db.characters || []).slice();
     if (!chars.length) return;
-    var ch = hit.owner || chars[Math.floor(Math.random() * chars.length)];
+    var ch = preferCharId ? byId(preferCharId) : null;
+    if (!ch) ch = hit.owner;
+    if (!ch) {
+      var comments = (hit.p.comments || []).filter(function (c) { return c && c.who === 'them' && c.charId; });
+      var last = comments.length ? comments[comments.length - 1] : null;
+      ch = (last && byId(last.charId)) || C() || null;
+    }
     if (!ch) return;
     var e2 = ch.engine || {};
     var min2 = Math.max(1000, Number(e2.delayMin) || 2000);
     var max2 = Math.max(min2, Number(e2.delayMax) || 300000);
     setTimeout(function () {
+      if (!momentSettings().reply) return;
       var hit2 = findPost(postId);
       if (!hit2) return;
       var post = hit2.p;
@@ -10265,11 +11699,34 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (XY.router.current === 'moments' && state.mode === 'me') render();
   }
 
+  /* 收藏、评论都说明对方看过了；同一条动态同一个角色至少保留一条浏览记录。 */
+  function ensureView(postId, charId, at) {
+    state.db.momentViews = state.db.momentViews || [];
+    if (state.db.momentViews.some(function (v) { return v.postId === postId && v.charId === charId; })) return false;
+    state.db.momentViews.push({ postId: postId, charId: charId, at: at || Date.now() });
+    state.db.momentViews = state.db.momentViews.slice(-400);
+    return true;
+  }
+
+  function syncInteractionViews() {
+    var changed = false;
+    (state.db.myMoments || []).forEach(function (post) {
+      (post.likes || []).forEach(function (id) {
+        if (ensureView(post.id, id)) changed = true;
+      });
+      (post.comments || []).forEach(function (c) {
+        if (c && c.who === 'them' && c.charId && ensureView(post.id, c.charId, c.at)) changed = true;
+      });
+    });
+    if (changed) save();
+  }
+
   /* 梦角主动发朋友圈：5分钟~72小时随机，落盘 */
   function autoPostTick() {
     var db = state.db;
     var now = Date.now();
     var changed = false;
+    var fresh = [];
     (db.characters || []).forEach(function (ch) {
       if (!ch) return;
       if (typeof ch.nextMomentAt !== 'number' || ch.nextMomentAt > now + MOMENT_GAP_MAX) {
@@ -10293,10 +11750,22 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         likes: [],
         comments: []
       });
+      fresh.push(ch.name || '梦角');
     });
     if (changed) {
       save();
+      if (XY.app && XY.app.refreshBadges) XY.app.refreshBadges();
       if (XY.router && XY.router.current === 'moments') render();
+      if (fresh.length) {
+        var onMoments = XY.router && XY.router.current === 'moments';
+        var names = fresh.join('、');
+        var body = fresh.length === 1 ? '发了一条朋友圈' : '发了新朋友圈';
+        if (document.hidden) {
+          if (XY.notify) XY.notify(fresh.length === 1 ? names : '朋友圈', fresh.length === 1 ? body : (names + ' ' + body), 'moments');
+        } else if (!onMoments && XY.toast) {
+          XY.toast(names + ' ' + body, 'info', 3200);
+        }
+      }
     }
   }
 
@@ -10420,6 +11889,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var vBtn = document.getElementById('moments-visitors');
     if (vBtn) vBtn.addEventListener('click', function () { XY.panels.open('visitors'); });
     ensureSeeds();
+    syncInteractionViews();
     bind();
   }
 
@@ -10431,6 +11901,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     tickViews: checkViews,
     tick: autoPostTick,
     tickReactions: tickReactions,
+    syncInteractionViews: syncInteractionViews,
     visitorsSummary: visitorsSummary,
     compose: compose,
     unread: unread
@@ -10447,6 +11918,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   var state = { db: null, stack: [], hooks: {}, collapsedGroups: {}, refreshLibrary: null, libraryScope: 'char', walletOpen: {} };
   var dom = {};
+  var dailyFxRaf = 0;
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -10893,7 +12365,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       c.appendChild(r);
     });
     root.appendChild(c);
-    var groupTip = el('p', 'row__hint', '成员按各自的回复设置和字卡回复；开启「聊天设置 → 定时自动消息」的成员还会按自己默认的隐藏概率偶尔在群里主动开口，这个概率不提供调整。');
+    var groupTip = el('p', 'row__hint', '成员按各自的回复设置和字卡回复。');
     groupTip.style.margin = '12px 2px 0';
     root.appendChild(groupTip);
 
@@ -10955,7 +12427,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       pokes: function () { return libraryPanel({ tab: 'mood', sub: 'pokes', scope: 'char' }); },
       mood: moodPanel,
       days: daysPanel,
-      daily: dailyPanel,
+      favorites: favoritesPanel,
       envelope: envelopePanel,
       play: playPanel,
       grammar: grammarPanel,
@@ -10997,7 +12469,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     [
       ['i-palette', '外观设置', '主题 / 字体 / 气泡', 'appearance'],
       ['i-chat', '聊天设置', '名字、节奏、显示', 'chatSettings'],
-      ['i-settings', '高级功能', '发现页、群聊', 'advanced'],
+      ['i-settings', '高级功能', '发现页、群聊、朋友圈', 'advanced'],
       ['i-download', '数据管理', '备份 / 清理', 'data']
     ].forEach(function (it) {
       var b = el('button', 'menu-item');
@@ -11011,21 +12483,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
 
     root.appendChild(grid);
-    root.appendChild(el('p', 'empty-note', '改动即时生效，不需要保存。'));
     return { title: '设置与数据', el: root };
   }
 
   /* ---------- 聊天设置 ---------- */
   function chatSettingsPanel() {
     var db = state.db;
+    var settings = db.settings;
     var root = el('div');
 
     var s1 = section('你们');
     var c1 = card();
     c1.appendChild(personRow('我', db.me, function (name) { db.me.name = name; save(); refreshChat(); },
       function (avatar) { db.me.avatar = avatar; save(); refreshChat(); }));
-    c1.appendChild(personRow('梦角', db.partner, function (name) { db.partner.name = name; save(); refreshChat(); },
-      function (avatar) { db.partner.avatar = avatar; save(); refreshChat(); }));
+    c1.appendChild(personRow('梦角', db.partner, function (name) {
+      db.partner.name = name;
+      if (XY.model.applyCharacterPresets) XY.model.applyCharacterPresets(db.partner);
+      save(); refreshChat();
+    }, function (avatar) { db.partner.avatar = avatar; save(); refreshChat(); }));
     c1.appendChild(textRow('关系', '只做记录，例如：恋人 / 朋友', db.relation.label, '恋人', function (v) {
       db.relation.label = v; save();
     }, 20));
@@ -11097,8 +12572,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     c2.appendChild(probToggle('引用你的话', 'quote', 30));
     c2.appendChild(probToggle('多张字卡拼接', 'combine', 12));
     c2.appendChild(probToggle('偶尔拍一拍', 'poke', 3));
-    c2.appendChild(probToggle('已读不回', 'ignore', 20, '按原版固定概率；关闭后每次都会尝试回复'));
-    c2.appendChild(toggleRow('定时自动消息', '隔一段时间主动说一句；开启后每个角色也会按自己默认的隐藏概率偶尔在群里主动开口', !!e.autoSend, function (v) {
+    c2.appendChild(probToggle('已读不回', 'ignore', 20, '关闭后每次都会尝试回复'));
+    c2.appendChild(toggleRow('定时自动消息', '隔一段时间主动说一句', !!e.autoSend, function (v) {
       e.autoSend = v;
       /* 重新打开时从这一刻重新计时，不会因为旧的下次时间而突然连发 */
       if (v) { e.autoSendNextAt = null; e.autoSendEvery = null; }
@@ -11111,6 +12586,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     var s3 = section('显示');
     var c3 = card();
+    c3.appendChild(rangeRow('聊天头像大小', '我和梦角的消息头像大小，所有角色共用', Number(settings.chatAvatarSize) || 36, 20, 64, 1,
+      function (v) { return v + 'px'; }, function (v) { settings.chatAvatarSize = v; save(); XY.chat.applyTheme(); }));
     c3.appendChild(toggleRow('正在输入', '在梦角回复前显示提示；也可以点击聊天里的「正在输入」直接设置', e.typing, function (v) { e.typing = v; save(); if (XY.chat && XY.chat.refreshTyping) XY.chat.refreshTyping(); }));
     c3.appendChild(textRow('正在输入昵称', '只影响「正在输入」这里显示的名字，不会改角色名；留空用角色名', e.typingName || '', (XY.model.active(db).name || '梦角'), function (v) {
       e.typingName = String(v || '').trim().slice(0, 20);
@@ -11134,8 +12611,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     s3.appendChild(c3);
 
     root.appendChild(s1); root.appendChild(s2); root.appendChild(s3);
-    var note = el('p', 'empty-note', '改动即时生效，不需要保存。每个角色的回复节奏、字卡和「定时自动消息」互相独立；新建角色默认不会继承当前角色已开启的定时开关。');
-    root.appendChild(note);
     return { title: '聊天设置', el: root };
   }
 
@@ -11305,6 +12780,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     nameInput.maxLength = 16;
     nameInput.addEventListener('input', function () {
       db.partner.name = nameInput.value.trim() || '梦角';
+      if (XY.model.applyCharacterPresets) XY.model.applyCharacterPresets(db.partner);
       save(); refreshChat();
     });
     main.appendChild(nameInput);
@@ -11485,6 +12961,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (XY.app && XY.app.renderChatList) XY.app.renderChatList();
     close();
     XY.toast('换成「' + XY.model.active(db).name + '」了');
+    if (XY.app && XY.app.maybeDailyStatus) setTimeout(XY.app.maybeDailyStatus, 250);
   }
 
   function charactersPanel() {
@@ -11570,9 +13047,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     add.addEventListener('click', function () { characterEditor(); });
     root.appendChild(add);
 
-    var note = el('p', 'empty-note', '每个角色的聊天、字卡、心情、纪念日、占卜都是分开的；外观和回复节奏是共用的。');
-    root.appendChild(note);
-
     return { title: '角色', el: root };
   }
 
@@ -11621,14 +13095,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   /* ---------- 信封 ---------- */
   function libraryLines(char) {
-    var out = [];
-    (char.library || []).forEach(function (g) {
-      if (!g || g.enabled === false) return;
-      (g.items || []).forEach(function (it) {
-        if (it && it.enabled !== false && String(it.text || '').trim()) out.push(it.text.trim());
-      });
-    });
-    return out;
+    return XY.engine.buildPool({
+      commonLibrary: state.db.commonLibrary || [],
+      library: char.library || []
+    }).map(function (p) { return p.text; });
   }
 
   function composeLetterReply(char) {
@@ -11990,6 +13460,22 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     renderOpts();
 
+    var quick = el('div');
+    quick.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 2px 2px';
+    ['这里没有我想说', '空', '都行', '听你的'].forEach(function (text) {
+      var qb = el('button', 'btn btn--sm', text);
+      qb.type = 'button';
+      qb.addEventListener('click', function () {
+        var at = optionTexts.findIndex(function (t) { return !String(t || '').trim(); });
+        if (at >= 0) optionTexts[at] = text;
+        else if (optionTexts.length < 6) optionTexts.push(text);
+        else { XY.toast('选项已经满了', 'info', 1600); return; }
+        renderOpts();
+      });
+      quick.appendChild(qb);
+    });
+    c1.appendChild(quick);
+
     c1.appendChild(segRow('回答方式', [
       { label: '单选', value: 'single' },
       { label: '多选', value: 'multi' }
@@ -12133,67 +13619,553 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       rec.them.weather = words[Math.floor(Math.random() * words.length)];
     }
     if (char.dailyDate !== today) {
-      var pool = XY.engine.buildPool({ library: char.library || [] });
+      var pool = XY.engine.buildPool({
+        commonLibrary: db.commonLibrary || [],
+        library: char.library || []
+      });
       char.dailyLine = pool.length ? pool[Math.floor(Math.random() * pool.length)].text : '一切都好，你呢？';
       var titles = ['想你', '在等你', '今天也要好好的', '早上好', '晚安'];
       char.dailyTitle = titles[Math.floor(Math.random() * titles.length)];
       char.dailyDate = today;
     }
+    char.dailyNoticeDate = today;
     save();
 
     var root = el('div');
     var card = el('div', 'daily');
-
-    var cover = el('div', 'daily__cover');
     var d = new Date();
     var hour = d.getHours();
     var fest = (XY.FESTIVALS || []).filter(function (f) { return f.m === d.getMonth() + 1 && f.d === d.getDate(); })[0];
     var kicker = hour < 5 ? 'GOOD NIGHT' : (hour < 12 ? 'GOOD MORNING' : (hour < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING'));
     if (fest) kicker = fest.label;
-    cover.appendChild(el('div', 'daily__kicker', kicker));
-    cover.appendChild(el('div', 'daily__title', fest ? (fest.emoji + ' ' + fest.name) : (char.dailyTitle || '想你')));
-    cover.appendChild(el('div', 'daily__date', d.getFullYear() + ' · ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日'));
-    if (fest) {
-      var fn = el('div', 'daily__festival', fest.note);
-      fn.style.cssText = 'margin-top:10px;font-size:12.5px;line-height:1.7;color:var(--ink-2)';
-      cover.appendChild(fn);
-    }
-    card.appendChild(cover);
 
-    var body = el('div', 'daily__body');
-    var row = el('div', 'daily__mood');
-    var mark = el('div', 'daily__mark', mood.mark);
+    var head = el('div', 'daily__head');
+    var dailyAvatar = el('div', 'avatar avatar--md daily__avatar');
+    paintAvatar(dailyAvatar, char);
+    head.appendChild(dailyAvatar);
+    var who = el('div', 'daily__who');
+    var nameLine = el('div', 'daily__name');
+    nameLine.appendChild(el('span', null, char.name || '梦角'));
+    nameLine.appendChild(el('span', 'daily__title', fest ? (fest.emoji + ' ' + fest.name) : (char.dailyTitle || '想你')));
+    who.appendChild(nameLine);
+    who.appendChild(el('div', 'daily__meta',
+      (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 · ' + kicker + ' · ' + rec.them.weather));
+    head.appendChild(who);
+    var moodBadge = el('div', 'daily__moodbadge');
+    var mark = el('span', 'daily__mark', mood.mark);
     mark.style.color = mood.color;
-    row.appendChild(mark);
-    var mt = el('div');
-    mt.appendChild(el('div', 'daily__moodlabel', mood.label));
-    mt.appendChild(el('div', 'daily__hint', (char.name || '梦角') + '记录了今天的心情 ☆'));
-    row.appendChild(mt);
-    body.appendChild(row);
+    moodBadge.appendChild(mark);
+    moodBadge.appendChild(el('span', 'daily__moodlabel', mood.label));
+    head.appendChild(moodBadge);
+    card.appendChild(head);
+    if (fest && fest.note) {
+      card.appendChild(el('div', 'daily__festival-text', fest.note));
+    }
 
-    var grid = el('div', 'daily__cards');
-    [['梦角的天气', rec.them.weather], ['梦角的状态', char.dailyLine || '一切都好，你呢？']].forEach(function (pair) {
-      var cell = el('div', 'daily__card');
-      cell.appendChild(el('div', 'daily__k', pair[0]));
-      cell.appendChild(el('div', 'daily__v', pair[1]));
-      grid.appendChild(cell);
-    });
-    body.appendChild(grid);
-
-    var note = el('div', 'daily__footer-note', '这两句来自你写的字卡');
-    body.appendChild(note);
-    card.appendChild(body);
+    var status = el('div', 'daily__status');
+    status.appendChild(el('div', 'daily__status-k', '今天的状态'));
+    var statusText = char.dailyLine || '一切都好，你呢？';
+    var statusV = el('div', 'daily__status-v', statusText);
+    if (statusText.length > 42) statusV.classList.add('daily__status-v--long');
+    status.appendChild(statusV);
+    card.appendChild(status);
     root.appendChild(card);
 
     var ok = el('button', 'btn btn--primary btn--block', '知道了，开始今天');
     ok.style.marginTop = '16px';
     ok.addEventListener('click', function () {
-      close();
+      if (XY.panels && XY.panels.closeDailyNotice) XY.panels.closeDailyNotice();
+      else close();
       if (XY.app && XY.app.show) XY.app.show('chat');
     });
     root.appendChild(ok);
 
-    return { title: '对方今日状态', el: root };
+    return { title: '对方今日状态', el: root, festival: fest };
+  }
+
+  function stopDailyFireworks() {
+    if (dailyFxRaf) {
+      cancelAnimationFrame(dailyFxRaf);
+      dailyFxRaf = 0;
+    }
+  }
+
+  function openDailyFx(overlay) {
+    stopDailyFireworks();
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+    var canvas = el('canvas', 'daily-modal__fx');
+    var shell = overlay.querySelector('.daily-modal__shell');
+    overlay.insertBefore(canvas, shell);
+    var ctx = canvas.getContext('2d');
+    if (!ctx) { canvas.remove(); return null; }
+    var W = window.innerWidth, H = window.innerHeight;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { canvas: canvas, ctx: ctx, W: W, H: H };
+  }
+
+  function startDailyFestivalEffect(overlay, effect) {
+    var fx = openDailyFx(overlay);
+    if (!fx) return;
+    if (effect === 'hearts') return runDailyHearts(fx);
+    if (effect === 'christmas') return runDailyChristmas(fx);
+    if (effect === 'lanterns' || effect === 'balloons' || effect === 'dragonboat') return runDailyFloat(fx, effect);
+    if (effect === 'moon') return runDailyMoon(fx);
+    return runDailyFireworks(fx);
+  }
+
+  function runDailyFireworks(fx) {
+    var canvas = fx.canvas, ctx = fx.ctx, W = fx.W, H = fx.H;
+    var colors = ['255, 221, 157', '255, 170, 188', '160, 222, 183', '255, 255, 255', '255, 196, 143'];
+    var particles = [];
+    var flashes = [];
+    var queue = [0, 260, 520, 800, 1100, 1450, 1800, 2200, 2700, 3200, 3800, 4400];
+    var started = performance.now();
+    ctx.lineCap = 'round';
+    function burst(x, y) {
+      var count = 42 + Math.floor(Math.random() * 20);
+      var color = colors[Math.floor(Math.random() * colors.length)];
+      flashes.push({ x: x, y: y, color: color, life: 1 });
+      for (var i = 0; i < count; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var sp = 1.5 + Math.random() * 5.0;
+        particles.push({
+          x: x, y: y, px: x, py: y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 0.5,
+          life: 1,
+          decay: 0.006 + Math.random() * 0.010,
+          color: color,
+          size: 1.4 + Math.random() * 2.2
+        });
+      }
+    }
+    var spots = [
+      [0.14, 0.2], [0.86, 0.18], [0.26, 0.1], [0.74, 0.1],
+      [0.5, 0.06], [0.2, 0.28], [0.8, 0.27], [0.18, 0.78],
+      [0.82, 0.76], [0.5, 0.84], [0.36, 0.16], [0.64, 0.22]
+    ];
+    var burstIndex = 0;
+    function frame(now) {
+      var elapsed = now - started;
+      while (queue.length && elapsed >= queue[0]) {
+        queue.shift();
+        var pos = spots[burstIndex % spots.length];
+        burstIndex++;
+        burst(W * pos[0], H * pos[1]);
+      }
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      for (var j = flashes.length - 1; j >= 0; j--) {
+        var f = flashes[j];
+        var radius = 34 + (1 - f.life) * 26;
+        var grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, radius);
+        grad.addColorStop(0, 'rgba(' + f.color + ', ' + (f.life * 0.30) + ')');
+        grad.addColorStop(1, 'rgba(' + f.color + ', 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        f.life -= 0.055;
+        if (f.life <= 0) flashes.splice(j, 1);
+      }
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.px = p.x; p.py = p.y;
+        p.vx *= 0.984;
+        p.vy = p.vy * 0.984 + 0.035;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(' + p.color + ',' + Math.min(1, p.life * 1.15) + ')';
+        ctx.shadowBlur = 7;
+        ctx.shadowColor = 'rgba(' + p.color + ', .45)';
+        ctx.lineWidth = Math.max(1, p.size * p.life);
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+      if (!queue.length && !particles.length && !flashes.length) {
+        canvas.remove();
+        dailyFxRaf = 0;
+        return;
+      }
+      dailyFxRaf = requestAnimationFrame(frame);
+    }
+    dailyFxRaf = requestAnimationFrame(frame);
+  }
+
+  /* 情人节 / 520 / 七夕：左右两颗心撞在一起，炸成心形烟花。 */
+  function runDailyHearts(fx) {
+    var canvas = fx.canvas, ctx = fx.ctx, W = fx.W, H = fx.H;
+    var started = performance.now();
+    var cycleMs = 2800;
+    var particles = [];
+    var flashes = [];
+    var lastCycle = -1;
+    var centerY = H * 0.18;
+    var heartColors = ['249, 219, 211', '255, 255, 255', '244, 166, 179', '255, 205, 140'];
+
+    function drawHeart(x, y, size, rgb, angle, alpha, glow) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle || 0);
+      ctx.beginPath();
+      var top = size * 0.28;
+      ctx.moveTo(0, top);
+      ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, top);
+      ctx.bezierCurveTo(-size / 2, (size + top) / 2, 0, (size + top) / 2, 0, size);
+      ctx.bezierCurveTo(0, (size + top) / 2, size / 2, (size + top) / 2, size / 2, top);
+      ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, top);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(' + rgb + ',' + (alpha == null ? 1 : alpha) + ')';
+      if (glow) {
+        ctx.shadowColor = 'rgba(255, 160, 185, .55)';
+        ctx.shadowBlur = 20;
+      }
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function spawnBurst(x, y) {
+      flashes.push({ x: x, y: y, life: 1 });
+      for (var i = 0; i < 38; i++) {
+        var a = Math.random() * Math.PI * 2;
+        var sp = 1.3 + Math.random() * 4.8;
+        var heart = Math.random() < 0.74;
+        particles.push({
+          x: x, y: y, px: x, py: y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 0.9,
+          life: 1,
+          decay: 0.006 + Math.random() * 0.010,
+          size: heart ? 6 + Math.random() * 8 : 2.5 + Math.random() * 3,
+          color: heartColors[Math.floor(Math.random() * heartColors.length)],
+          angle: (Math.random() - 0.5) * 1.2,
+          kind: heart ? 'heart' : 'spark'
+        });
+      }
+    }
+
+    function frame(now) {
+      var elapsed = now - started;
+      var cycle = Math.floor(elapsed / cycleMs);
+      var local = elapsed % cycleMs;
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+
+      if (cycle < 3 && local < 1000) {
+        var t = local / 1000;
+        var eased = Math.pow(t, 2.2);
+        var gap = W * 0.56 * (1 - eased);
+        var size = 34;
+        var yy = centerY + Math.sin(t * Math.PI) * 8;
+        drawHeart(W / 2 - gap, yy, size, '249, 219, 211', -0.15 * (1 - t), 1, true);
+        drawHeart(W / 2 + gap, yy, size, '255, 255, 255', 0.15 * (1 - t), 1, true);
+      }
+      if (cycle < 3 && cycle !== lastCycle && local >= 1000) {
+        lastCycle = cycle;
+        spawnBurst(W / 2, centerY);
+      }
+
+      for (var j = flashes.length - 1; j >= 0; j--) {
+        var f = flashes[j];
+        var radius = 26 + (1 - f.life) * 66;
+        var grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, radius);
+        grad.addColorStop(0, 'rgba(255, 200, 214, ' + (f.life * 0.45) + ')');
+        grad.addColorStop(1, 'rgba(255, 200, 214, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        f.life -= 0.07;
+        if (f.life <= 0) flashes.splice(j, 1);
+      }
+
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.px = p.x; p.py = p.y;
+        p.vx *= 0.985;
+        p.vy = p.vy * 0.985 + 0.035;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        if (p.kind === 'heart') {
+          drawHeart(p.x, p.y, p.size * p.life, p.color, p.angle, Math.min(1, p.life * 1.1), false);
+        } else {
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(' + p.color + ',' + Math.min(1, p.life * 1.15) + ')';
+          ctx.lineWidth = Math.max(1, p.size * 0.7 * p.life);
+          ctx.moveTo(p.px, p.py);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        }
+      }
+      ctx.globalCompositeOperation = 'source-over';
+
+      if (cycle >= 3 && !particles.length && !flashes.length) {
+        canvas.remove();
+        dailyFxRaf = 0;
+        return;
+      }
+      dailyFxRaf = requestAnimationFrame(frame);
+    }
+    dailyFxRaf = requestAnimationFrame(frame);
+  }
+
+  /* 平安夜 / 圣诞节：圣诞树、彩灯和飘雪。 */
+  function runDailyChristmas(fx) {
+    var ctx = fx.ctx, W = fx.W, H = fx.H;
+    var started = performance.now();
+    var cx = W / 2;
+    var treeTop = Math.min(H * 0.045, 34);
+    var treeH = Math.min(H * 0.22, 205);
+    var baseY = treeTop + treeH;
+    var tiers = [
+      { y0: treeTop + treeH * 0.36, y1: baseY, w: treeH * 0.56 },
+      { y0: treeTop + treeH * 0.20, y1: treeTop + treeH * 0.72, w: treeH * 0.44 },
+      { y0: treeTop + treeH * 0.03, y1: treeTop + treeH * 0.48, w: treeH * 0.32 }
+    ];
+    var ornamentColors = ['#ffcf7a', '#ff8fae', '#fff4d8', '#9fe0b5'];
+    var ornaments = [];
+    for (var i = 0; i < 17; i++) {
+      var tier = tiers[Math.floor(Math.random() * tiers.length)];
+      var yy = tier.y0 + (0.16 + Math.random() * 0.68) * (tier.y1 - tier.y0);
+      var half = ((yy - tier.y0) / (tier.y1 - tier.y0)) * tier.w * 0.40;
+      ornaments.push({
+        x: cx + (Math.random() * 2 - 1) * half,
+        y: yy,
+        r: 2.5 + Math.random() * 2.8,
+        color: ornamentColors[Math.floor(Math.random() * ornamentColors.length)],
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+    var snow = [];
+    for (var k = 0; k < 38; k++) {
+      snow.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.8 + Math.random() * 2.2,
+        speed: 0.25 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function starPath(x, y, r) {
+      ctx.beginPath();
+      for (var q = 0; q < 10; q++) {
+        var angle = -Math.PI / 2 + q * Math.PI / 5;
+        var rr = q % 2 ? r * 0.43 : r;
+        var px = x + Math.cos(angle) * rr;
+        var py = y + Math.sin(angle) * rr;
+        if (q) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function frame(now) {
+      var elapsed = (now - started) / 1000;
+      ctx.clearRect(0, 0, W, H);
+
+      for (var s = 0; s < snow.length; s++) {
+        var fl = snow[s];
+        var sy = (fl.y + elapsed * 25 * fl.speed) % (H + 30) - 15;
+        var sx = fl.x + Math.sin(elapsed * 0.8 + fl.phase) * 8;
+        ctx.globalAlpha = 0.28 + 0.44 * (0.5 + 0.5 * Math.sin(elapsed * 1.6 + fl.phase));
+        ctx.beginPath();
+        ctx.fillStyle = '#ffffff';
+        ctx.arc(sx, sy, fl.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 214, 143, .25)';
+      ctx.shadowBlur = 24;
+      ctx.fillStyle = '#7a4f35';
+      ctx.fillRect(cx - 8, baseY - 8, 16, 22);
+      var treeFills = ['#2d7b50', '#358b5c', '#3e9867'];
+      for (var t = 0; t < tiers.length; t++) {
+        var tier = tiers[t];
+        ctx.beginPath();
+        ctx.moveTo(cx, tier.y0);
+        ctx.lineTo(cx - tier.w / 2, tier.y1);
+        ctx.lineTo(cx + tier.w / 2, tier.y1);
+        ctx.closePath();
+        ctx.fillStyle = treeFills[t];
+        ctx.fill();
+      }
+      ctx.restore();
+
+      starPath(cx, treeTop - 4, Math.max(10, treeH * 0.065));
+      ctx.fillStyle = '#ffd276';
+      ctx.shadowColor = 'rgba(255, 210, 118, .75)';
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      for (var o = 0; o < ornaments.length; o++) {
+        var orn = ornaments[o];
+        var twinkle = 0.55 + 0.45 * Math.sin(elapsed * 2.8 + orn.phase);
+        ctx.globalAlpha = 0.35 + 0.65 * twinkle;
+        ctx.beginPath();
+        ctx.fillStyle = orn.color;
+        ctx.shadowColor = orn.color;
+        ctx.shadowBlur = 6 + twinkle * 5;
+        ctx.arc(orn.x, orn.y, orn.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+
+      dailyFxRaf = requestAnimationFrame(frame);
+    }
+    dailyFxRaf = requestAnimationFrame(frame);
+  }
+
+  /* 元宵 / 儿童节 / 端午：灯笼、气球、龙舟和粽子。 */
+  function runDailyFloat(fx, kind) {
+    var ctx = fx.ctx, W = fx.W, H = fx.H;
+    var started = performance.now();
+    var emoji = kind === 'lanterns' ? '🏮' : (kind === 'balloons' ? '🎈' : '🛶');
+    var count = kind === 'lanterns' ? 9 : (kind === 'balloons' ? 12 : 5);
+    var items = [];
+    for (var i = 0; i < count; i++) {
+      items.push({
+        x: W * (0.06 + Math.random() * 0.88),
+        y: H + Math.random() * H * 0.8,
+        speed: 18 + Math.random() * 46,
+        sway: 0.5 + Math.random() * 0.9,
+        phase: Math.random() * Math.PI * 2,
+        size: kind === 'balloons' ? 30 + Math.random() * 22 : 30 + Math.random() * 18,
+        emoji: kind === 'dragonboat' && i % 3 === 1 ? '🍙' : emoji,
+        vx: i % 2 ? 18 + Math.random() * 24 : -(18 + Math.random() * 24)
+      });
+    }
+    function frame(now) {
+      var elapsed = (now - started) / 1000;
+      ctx.clearRect(0, 0, W, H);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var x, y;
+        if (kind === 'dragonboat') {
+          var span = W + 180;
+          x = ((it.x + 90 + elapsed * it.vx) % span + span) % span - 90;
+          y = H * (0.12 + (i % 4) * 0.065) + Math.sin(elapsed * 1.2 + it.phase) * 8;
+        } else {
+          var vertical = H + 120;
+          y = ((it.y - elapsed * it.speed) % vertical + vertical) % vertical - 60;
+          x = it.x + Math.sin(elapsed * it.sway + it.phase) * 18;
+        }
+        ctx.font = Math.round(it.size) + 'px "Segoe UI Emoji", "Noto Color Emoji", "Apple Color Emoji", sans-serif';
+        ctx.globalAlpha = 0.94;
+        if (kind === 'lanterns') {
+          ctx.shadowColor = 'rgba(255, 156, 92, .65)';
+          ctx.shadowBlur = 16;
+        }
+        ctx.fillText(it.emoji, x, y);
+        ctx.shadowBlur = 0;
+      }
+      ctx.globalAlpha = 1;
+      dailyFxRaf = requestAnimationFrame(frame);
+    }
+    dailyFxRaf = requestAnimationFrame(frame);
+  }
+
+  /* 中秋节：月亮和星光。 */
+  function runDailyMoon(fx) {
+    var ctx = fx.ctx, W = fx.W, H = fx.H;
+    var started = performance.now();
+    var mx = W * 0.80, my = H * 0.16;
+    var radius = Math.min(54, W * 0.11);
+    var stars = [];
+    for (var i = 0; i < 42; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.55,
+        r: 0.7 + Math.random() * 2.2,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+    function frame(now) {
+      var elapsed = (now - started) / 1000;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < stars.length; i++) {
+        var st = stars[i];
+        ctx.globalAlpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * 1.8 + st.phase));
+        ctx.fillStyle = '#fff2c9';
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      var halo = ctx.createRadialGradient(mx, my, radius * 0.6, mx, my, radius * 2.3);
+      halo.addColorStop(0, 'rgba(255, 238, 183, .34)');
+      halo.addColorStop(1, 'rgba(255, 238, 183, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(mx, my, radius * 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      var grad = ctx.createRadialGradient(mx - radius * 0.25, my - radius * 0.3, radius * 0.05, mx, my, radius);
+      grad.addColorStop(0, '#fffbe0');
+      grad.addColorStop(0.65, '#ffe7a3');
+      grad.addColorStop(1, '#f3c574');
+      ctx.fillStyle = grad;
+      ctx.shadowColor = 'rgba(255, 222, 137, .6)';
+      ctx.shadowBlur = 28;
+      ctx.beginPath();
+      ctx.arc(mx, my, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      dailyFxRaf = requestAnimationFrame(frame);
+    }
+    dailyFxRaf = requestAnimationFrame(frame);
+  }
+
+  function closeDailyNotice() {
+    stopDailyFireworks();
+    var node = document.getElementById('daily-modal');
+    if (node) node.remove();
+  }
+
+  function openDailyNotice(first) {
+    var content = dailyPanel();
+    var festival = content.festival;
+    var effect = festival ? (XY.FESTIVAL_EFFECTS || {})[festival.name] : '';
+    closeDailyNotice();
+    var overlay = el('div', 'daily-modal' + (first ? ' daily-modal--flow' : ''));
+    overlay.id = 'daily-modal';
+    var scrim = el('div', 'daily-modal__scrim');
+    scrim.addEventListener('click', closeDailyNotice);
+    overlay.appendChild(scrim);
+    var shell = el('div', 'daily-modal__shell');
+    var box = el('div', 'daily-modal__card');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    var bar = el('div', 'daily-modal__bar');
+    bar.appendChild(el('div', 'daily-modal__title', content.title || '对方今日状态'));
+    var x = el('button', 'daily-modal__close', '×');
+    x.type = 'button';
+    x.setAttribute('aria-label', '关闭');
+    x.addEventListener('click', closeDailyNotice);
+    bar.appendChild(x);
+    box.appendChild(bar);
+    var body = el('div', 'daily-modal__body');
+    body.appendChild(content.el);
+    box.appendChild(body);
+    shell.appendChild(box);
+    overlay.appendChild(shell);
+    document.body.appendChild(overlay);
+    if (effect) startDailyFestivalEffect(overlay, effect);
+    return true;
   }
 
   /* ---------- 朋友圈访客 ---------- */
@@ -12240,7 +14212,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     sec.appendChild(card);
     root.appendChild(sec);
-    root.appendChild(el('p', 'empty-note', '只有你发在「我的朋友圈」里的动态会被统计。'));
     return { title: '访客', el: root };
   }
 
@@ -12286,13 +14257,39 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         return (Number(b.at) || 0) - (Number(a.at) || 0);
       });
     }
+    /* 这笔钱和谁有关：新流水直接记录，旧流水按归属和备注推断。 */
+    function ledgerPeer(it) {
+      if (!it) return '';
+      if (it.peer) return it.peer;
+      if (it.who === 'me') {
+        if (it.charId && it.charId !== 'me') return it.charId;
+        return '';
+      }
+      if (it.who && it.who !== 'me') {
+        var note = String(it.note || '');
+        if (/收到|退回|转给你|给你发/.test(note)) return 'me';
+      }
+      return '';
+    }
+    function ledgerPeerName(it) {
+      var key = ledgerPeer(it);
+      if (!key) return '';
+      if (key === 'me') return '我';
+      var p = personByKey(key);
+      return p ? p.name : '梦角';
+    }
+    function ledgerTimeText(it) {
+      var peer = ledgerPeerName(it);
+      var amt = Number(it.amount) || 0;
+      return XY.util.fmtTime(it.at) + (peer ? ' · ' + (amt > 0 ? '来自 ' : '转给 ') + peer : '');
+    }
     function ledgerRow(it) {
       var lr = el('div', 'row asset-ledger__row');
       var lm = el('div', 'row__main');
-      lm.appendChild(el('div', 'row__label', it.note || '变更'));
-      lm.appendChild(el('div', 'row__hint', XY.util.fmtTime(it.at)));
-      lr.appendChild(lm);
       var amt = Number(it.amount) || 0;
+      lm.appendChild(el('div', 'row__label', it.note || '变更'));
+      lm.appendChild(el('div', 'row__hint', ledgerTimeText(it)));
+      lr.appendChild(lm);
       var lv = el('div', 'row__value', (amt > 0 ? '+' : '') + (Math.round(amt * 100) / 100));
       lv.style.color = amt > 0 ? 'var(--accent-deep)' : 'var(--ink-2)';
       lr.appendChild(lv);
@@ -12477,7 +14474,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           var lr = el('div', 'row asset-ledger__row');
           var lm = el('div', 'row__main');
           lm.appendChild(el('div', 'row__label', it.note || '变更'));
-          lm.appendChild(el('div', 'row__hint', XY.util.fmtTime(it.at)));
+          lm.appendChild(el('div', 'row__hint', ledgerTimeText(it)));
           lr.appendChild(lm);
           var amt = Number(it.amount) || 0;
           var lv = el('div', 'row__value', (amt > 0 ? '+' : '') + (Math.round(amt * 100) / 100));
@@ -12806,6 +14803,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var db = state.db, s = db.settings;
     var root = el('div');
 
+    var secChat = section('聊天');
+    var cChat = card();
+    cChat.appendChild(rangeRow('聊天头像大小', '我和梦角的消息头像大小，所有角色共用', Number(s.chatAvatarSize) || 36, 20, 64, 1,
+      function (v) { return v + 'px'; }, function (v) { s.chatAvatarSize = v; save(); XY.chat.applyTheme(); }));
+    secChat.appendChild(cChat);
+
     var sec1 = section('明暗');
     var c1 = card();
     var themeSeg = segRow('主题', [
@@ -12872,8 +14875,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     ], s.font, function (v) { s.font = v; save(); XY.chat.applyTheme(); }));
     c3.appendChild(rangeRow('字号', '消息文字的大小', s.fontSize, 13, 21, 1,
       function (v) { return v + 'px'; }, function (v) { s.fontSize = v; save(); XY.chat.applyTheme(); }));
-    c3.appendChild(rangeRow('梦角头像大小', '聊天里每条梦角消息左侧的头像；连发也会显示', Number(s.chatAvatarSize) || 36, 20, 64, 1,
-      function (v) { return v + 'px'; }, function (v) { s.chatAvatarSize = v; save(); XY.chat.applyTheme(); }));
     c3.appendChild(segRow('气泡', [
       { label: '圆润', value: 'bubble' }, { label: '柔和', value: 'soft' }, { label: '硬朗', value: 'sharp' }
     ], s.bubble, function (v) { s.bubble = v; save(); XY.chat.applyTheme(); }));
@@ -13010,24 +15011,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       function (v) { return v + '%'; }, function (v) { updateBackground({ dim: v / 100 }); }));
     sec4.appendChild(c4);
 
-    var sec5 = section('高级');
-    var c5 = card();
-    var cssRow = el('div', 'row');
-    var cssMain = el('div', 'row__main');
-    cssMain.appendChild(el('div', 'row__label', '自定义 CSS'));
-    cssMain.appendChild(el('div', 'row__hint', '会注入到页面，改坏了清空即可'));
-    cssRow.appendChild(cssMain);
-    c5.appendChild(cssRow);
-    var ta = el('textarea', 'input');
-    ta.value = s.customCss || '';
-    ta.placeholder = ':root { --radius: 20px; }';
-    ta.style.margin = '0 0 12px';
-    ta.addEventListener('input', function () { s.customCss = ta.value; save(); XY.chat.applyTheme(); });
-    c5.appendChild(ta);
-    sec5.appendChild(c5);
-
+    root.appendChild(secChat);
     root.appendChild(sec1); root.appendChild(sec2); root.appendChild(sec3);
-    root.appendChild(sec4); root.appendChild(sec5);
+    root.appendChild(sec4);
 
     /* ---------- 主题方案：保存整套外观 ---------- */
     var sec6 = section('主题方案');
@@ -15299,41 +17285,44 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           value = String(Math.abs(diff) + 1);
           unit = '天';
         }
-        var row = el('div', 'day-item');
+        var row = el('div', 'day-item day-item--tap');
         var num = el('div', 'day-item__num', value);
         if (unit) num.appendChild(el('small', null, unit));
         row.appendChild(num);
         var main = el('div', 'row__main');
         main.appendChild(el('div', 'row__label', d.title));
         main.appendChild(el('div', 'row__hint', d.date + ' · ' + (d.type === 'countdown' ? '倒数日' : '纪念日')));
+        if (d.note) main.appendChild(el('div', 'day-item__note', d.note));
         row.appendChild(main);
         var del = el('button', 'icon-btn');
         del.innerHTML = '<svg class="ico"><use href="#i-trash"/></svg>';
-        del.addEventListener('click', function () {
+        del.addEventListener('click', function (e) {
+          e.stopPropagation();
           db.days = db.days.filter(function (x) { return x.id !== d.id; });
           save(); render();
         });
         row.appendChild(del);
+        row.addEventListener('click', function () { openDayEditor(d); });
         list.appendChild(row);
       });
     }
     render();
 
-    var add = el('button', 'btn btn--primary btn--block', '+ 加一个日子');
-    add.style.marginTop = '14px';
-    add.addEventListener('click', function () {
+    function openDayEditor(day) {
+      var isNew = !day;
       var wrap = el('div');
       var c = card();
       var tRow = el('div', 'row');
       var tm = el('div', 'row__main');
       tm.appendChild(el('div', 'row__label', '叫什么'));
       var title = el('input', 'input');
+      title.value = day ? (day.title || '') : '';
       title.placeholder = '相遇 / 第一次牵手 / 生日';
       title.style.marginTop = '6px';
       tm.appendChild(title);
       tRow.appendChild(tm);
       c.appendChild(tRow);
-      c.appendChild(dateRow('日期', '', XY.util.todayKey(), function () {}));
+      c.appendChild(dateRow('日期', '', day ? day.date : XY.util.todayKey(), function () {}));
       /* 重新绑定日期，dateRow 返回的是行，需要拿到 input */
       var dateInput = c.querySelector('input[type="date"]');
       var dRow = el('div', 'row');
@@ -15341,11 +17330,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       dm.appendChild(el('div', 'row__label', '类型'));
       dRow.appendChild(dm);
       var seg = el('div', 'seg');
-      var mode = 'anniversary';
-      [{ l: '纪念日', v: 'anniversary' }, { l: '倒数日', v: 'countdown' }].forEach(function (o, i) {
+      var mode = day && day.type === 'countdown' ? 'countdown' : 'anniversary';
+      [{ l: '纪念日', v: 'anniversary' }, { l: '倒数日', v: 'countdown' }].forEach(function (o) {
         var b = el('button', null, o.l);
         b.type = 'button';
-        b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+        b.setAttribute('aria-pressed', o.v === mode ? 'true' : 'false');
         b.addEventListener('click', function () {
           mode = o.v;
           seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
@@ -15355,25 +17344,156 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       });
       dRow.appendChild(seg);
       c.appendChild(dRow);
+
+      var nRow = el('div', 'row');
+      var nm = el('div', 'row__main');
+      nm.appendChild(el('div', 'row__label', '这一天发生了什么'));
+      var note = el('textarea', 'input');
+      note.value = day && day.note ? day.note : '';
+      note.placeholder = '写下这天发生的事';
+      note.maxLength = 1000;
+      note.style.minHeight = '76px';
+      note.style.marginTop = '6px';
+      nm.appendChild(note);
+      nRow.appendChild(nm);
+      c.appendChild(nRow);
       wrap.appendChild(c);
 
-      var ok = el('button', 'btn btn--primary btn--block', '加上');
+      var ok = el('button', 'btn btn--primary btn--block', isNew ? '加上' : '保存');
       ok.style.marginTop = '16px';
       ok.addEventListener('click', function () {
         if (!title.value.trim()) { XY.toast('先起个名字', 'warn'); return; }
-        db.days.push({
-          id: XY.util.uid('d'),
+        var payload = {
           title: title.value.trim(),
           date: (dateInput && dateInput.value) || XY.util.todayKey(),
-          type: mode
-        });
+          type: mode,
+          note: note.value.trim()
+        };
+        if (day) Object.assign(day, payload);
+        else db.days.push(Object.assign({ id: XY.util.uid('d') }, payload));
         save(); resetTo('days');
       });
       wrap.appendChild(ok);
-      pushSheet('新的日子', wrap);
-    });
+      pushSheet(isNew ? '新的日子' : '编辑日子', wrap);
+    }
+
+    var add = el('button', 'btn btn--primary btn--block', '+ 加一个日子');
+    add.style.marginTop = '14px';
+    add.addEventListener('click', function () { openDayEditor(null); });
     root.appendChild(add);
     return { title: '纪念日', el: root };
+  }
+
+  /* ---------- 收藏 ---------- */
+  function favoritesPanel() {
+    var db = state.db;
+    var root = el('div');
+    var tabs = el('div', 'seg favorite-tabs');
+    var list = el('div', 'favorite-list');
+    root.appendChild(tabs);
+    root.appendChild(list);
+    var tab = state.favoritesTab === 'them' ? 'them' : 'mine';
+
+    function fmtDateTime(ts) {
+      var d = new Date(ts || Date.now());
+      var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+      return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+    function messageLabel(m) {
+      if (!m) return '';
+      if (m.type === 'poke') return '拍了拍';
+      if (m.text) return m.text;
+      if (m.image) return m.sticker ? '[表情]' : '[图片]';
+      return '[消息]';
+    }
+    function collectMine() {
+      var items = [];
+      (db.characters || []).forEach(function (ch) {
+        (ch.messages || []).forEach(function (m) {
+          if (!m || !m.favorited || m.recalled) return;
+          items.push({
+            kind: 'char', ownerId: ch.id, msg: m,
+            at: Number(m.favoritedAt) || Number(m.createdAt) || 0,
+            meta: '与 ' + (ch.name || '梦角') + ' · ' +
+              (m.favoritedAt ? '收藏于 ' + fmtDateTime(m.favoritedAt) : fmtDateTime(m.createdAt))
+          });
+        });
+      });
+      (db.groups || []).forEach(function (g) {
+        (g.messages || []).forEach(function (m) {
+          if (!m || !m.favorited || m.recalled) return;
+          items.push({
+            kind: 'group', ownerId: g.id, msg: m,
+            at: Number(m.favoritedAt) || Number(m.createdAt) || 0,
+            meta: '群聊 · ' + (g.name || '群聊') + ' · ' +
+              (m.favoritedAt ? '收藏于 ' + fmtDateTime(m.favoritedAt) : fmtDateTime(m.createdAt))
+          });
+        });
+      });
+      items.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+      return items;
+    }
+    function collectChars() {
+      var items = [];
+      (db.characters || []).forEach(function (ch) {
+        var byId = {};
+        (ch.messages || []).forEach(function (m) { if (m && m.id) byId[m.id] = m; });
+        (ch.favoriteMsgs || []).forEach(function (f) {
+          if (!f || !f.messageId || !f.at) return;
+          var m = byId[f.messageId];
+          if (!m || m.sender !== 'me' || m.recalled) return;
+          items.push({
+            kind: 'char', ownerId: ch.id, msg: m, at: Number(f.at) || 0,
+            meta: (ch.name || '梦角') + ' 收藏于 ' + fmtDateTime(f.at)
+          });
+        });
+      });
+      items.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+      return items;
+    }
+    function goTo(item) {
+      XY.panels.close();
+      if (item.kind === 'group') {
+        if (XY.app && XY.app.openNotificationTarget) XY.app.openNotificationTarget('g:' + item.ownerId);
+      } else {
+        if (XY.app && XY.app.openNotificationTarget) XY.app.openNotificationTarget('c:' + item.ownerId);
+      }
+      setTimeout(function () {
+        if (XY.chat && XY.chat.jumpTo) XY.chat.jumpTo(item.msg.id);
+      }, 220);
+    }
+    function render() {
+      tabs.innerHTML = '';
+      list.innerHTML = '';
+      var mine = collectMine();
+      var chars = collectChars();
+      [{ k: 'mine', n: '我收藏的', count: mine.length }, { k: 'them', n: '梦角收藏的', count: chars.length }].forEach(function (item) {
+        var b = el('button', null, item.n + ' · ' + item.count);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', item.k === tab ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          tab = item.k;
+          state.favoritesTab = tab;
+          render();
+        });
+        tabs.appendChild(b);
+      });
+      var items = tab === 'them' ? chars : mine;
+      if (!items.length) {
+        list.appendChild(el('p', 'empty-note', tab === 'them' ? '梦角还没有收藏你的话。' : '还没有收藏。长按聊天消息，点「收藏」。'));
+        return;
+      }
+      items.forEach(function (item) {
+        var b = el('button', 'favorite-hit');
+        b.type = 'button';
+        b.appendChild(el('div', 'favorite-hit__text', messageLabel(item.msg)));
+        b.appendChild(el('div', 'favorite-hit__meta', item.meta));
+        b.addEventListener('click', function () { goTo(item); });
+        list.appendChild(b);
+      });
+    }
+    render();
+    return { title: '收藏', el: root };
   }
 
   /* ---------- 数据 ---------- */
@@ -15397,7 +17517,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var imp = el('div', 'row row--tap');
     var im = el('div', 'row__main');
     im.appendChild(el('div', 'row__label', '从备份恢复'));
-    im.appendChild(el('div', 'row__hint', '支持本应用备份 JSON，以及原版 chatapp-backup 的 JSON / ZIP；恢复会覆盖当前数据'));
+    im.appendChild(el('div', 'row__hint', '支持本应用备份 JSON，以及 ChatApp 备份的 JSON / ZIP；恢复会覆盖当前数据'));
     imp.appendChild(im);
     imp.appendChild(el('div', 'row__value', '选择文件'));
     imp.addEventListener('click', function () { document.getElementById('file-import').click(); });
@@ -15583,7 +17703,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         XY.chat.setQuote(msg);
       });
       addAction(wrap, 'i-star', msg.favorited ? '取消收藏' : '收藏', function () {
-        msg.favorited = !msg.favorited;
+        if (msg.favorited) {
+          msg.favorited = false;
+          delete msg.favoritedAt;
+        } else {
+          msg.favorited = true;
+          msg.favoritedAt = Date.now();
+        }
         save(); close(); refreshChat();
       });
       if (msg.text) {
@@ -15780,6 +17906,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     init: init,
     open: openNamed,
     close: close,
+    openDailyNotice: openDailyNotice,
+    closeDailyNotice: closeDailyNotice,
     messageActions: messageActions,
     lightbox: lightbox,
     checkEnvelopes: checkEnvelopes,
@@ -15814,7 +17942,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     {
       title: '梦角的头像',
       target: '#partner-avatar',
-      html: '点一下可以直接换头像；双击头像会打开「拍一拍」动作菜单。发出去的拍一拍会居中显示，并带上拍一拍符号。聊天里梦角发出的每条消息（包括连发）都会显示头像，大小可在「设置与数据 → 外观设置 → 梦角头像大小」里调。',
+      html: '点一下可以直接换头像；双击头像会打开「拍一拍」动作菜单。发出去的拍一拍会居中显示，并带上拍一拍符号。聊天里梦角发出的每条消息（包括连发）都会显示头像，大小可在聊天页右上角的调色盘（外观）最上面，或「设置与数据 → 聊天设置 → 显示」里调。',
       pos: 'bottom',
       before: toChat
     },
@@ -15841,7 +17969,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     {
       title: '视频通话',
       target: '#btn-call',
-      html: '点摄像机给梦角打视频电话；在群聊里点它，可以发起群视频。同一时间只允许一通电话（包括响铃中的来电）：别的窗口来电会被拦截，并显示「对方正在通话中，通话失败」的记录；主动拨打有 35% 概率没接通，理由按原版随机。',
+      html: '点摄像机给梦角打视频电话；在群聊里点它，可以发起群视频。同一时间只允许一通电话（包括响铃中的来电）：别的窗口来电会被拦截，并显示「对方正在通话中，通话失败」的记录；主动拨打有 35% 概率没接通，理由随机。',
       pos: 'top',
       before: toChat
     },
@@ -15855,15 +17983,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     {
       title: '更多功能',
       target: '#btn-more',
-      html: '点＋打开：图片（可以直接拍照）、红包、批量、提问、拍一拍，以及资产日历、角色、字卡库、信封、设置与数据。',
+      html: '点＋打开：图片（可以直接拍照）、红包、批量、提问、拍一拍、查找聊天记录、收藏，以及资产日历、角色、字卡库、信封、设置与数据。',
       pos: 'top',
-      before: toChat
-    },
-    {
-      title: '对方今日状态',
-      target: '[data-action="daily"]',
-      html: '记录你推每日心情，还有天气。碰到节日还会附上节日祝福。',
-      pos: 'bottom',
       before: toChat
     },
     {
@@ -15876,7 +17997,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     {
       title: '发现',
       target: '[data-view="discover"]',
-      html: '朋友圈、信封、心晴、纪念日、字卡库、进步青年大都在「发现」。',
+      html: '朋友圈、信封、心晴、纪念日、字卡库、进步青年大都在「发现」。长按任意一项可以编辑它是否显示，顺序也可以在设置里改。',
       pos: 'top',
       before: function () { if (XY.app) XY.app.show('discover'); }
     },
@@ -15931,14 +18052,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     },
     {
       title: '调整回复节奏',
-      html: '聊天设置 → 回复的节奏：<br>• 回复来源：字卡 / 进步青年大 / 混合<br>• 最短等待、最长等待：梦角隔多久开始回你<br>• 连发、表情混入、引用、多张拼接、偶尔拍一拍、已读不回：开关控制，概率按原版固定<br>• 定时自动消息：每个梦角独立计时，空聊天也能主动开口；开启后每个角色会按自己默认的隐藏概率（0–18%）偶尔在群里主动开口，这个概率不提供调整<br>• 正在输入昵称、正在输入文案：名字和提示文字都能单独改',
+      html: '聊天设置 → 回复的节奏：<br>• 回复来源：字卡 / 进步青年大 / 混合<br>• 最短等待、最长等待：梦角隔多久开始回你<br>• 连发、表情混入、引用、多张拼接、偶尔拍一拍、已读不回：开关控制，概率固定<br>• 定时自动消息：每个梦角独立计时，空聊天也能主动开口<br>• 正在输入昵称、正在输入文案：名字和提示文字都能单独改',
       center: true,
       before: function () { if (XY.panels) { XY.panels.close(); XY.panels.open('chatSettings'); } },
       after: function () { if (XY.panels) XY.panels.close(); }
     },
     {
       title: '💾 数据与备份',
-      html: '「设置与数据 → 数据管理」里可以导出全部数据、从备份恢复、单独导出聊天记录、管理梦角和清空数据。从备份恢复支持本应用备份，也支持原版 ChatApp 的 JSON 与 v5 ZIP。',
+      html: '「设置与数据 → 数据管理」里可以导出全部数据、从备份恢复、单独导出聊天记录、管理梦角和清空数据。从备份恢复支持本应用备份，也支持 ChatApp 的 JSON 与 v5 ZIP。',
       center: true,
       before: function () {
         if (XY.panels) { XY.panels.close(); XY.panels.open('data'); }
@@ -16577,6 +18698,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var kind = parts.shift();
     var id = parts.join(':');
     if (XY.panels && XY.panels.close) XY.panels.close();
+    if (kind === 'moments') {
+      if (XY.moments && XY.moments.open) XY.moments.open('all', 'me');
+      return;
+    }
     if (kind === 'g') {
       if (id && XY.chat && XY.chat.openGroup && XY.chat.openGroup(id)) show('chat');
       else show('chats');
@@ -16609,6 +18734,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
     tickStatus();
     show('chat');
+    setTimeout(maybeDailyStatus, 300);
+  }
+
+  /* 每个角色每天第一次进入对话时，主动弹出「对方今日状态」。 */
+  function maybeDailyStatus() {
+    if (!appReady || !db) return;
+    if (XY.router && XY.router.current !== 'chat') return;
+    if (XY.chat && XY.chat.currentGroup && XY.chat.currentGroup()) return;
+    if (XY.tour && XY.tour.active && XY.tour.active()) return;
+    var ch = XY.model.active(db);
+    if (!ch || !db.meta || !db.meta.welcomed) return;
+    var today = XY.util.todayKey();
+    if (ch.dailyNoticeDate === today) return;
+    var sheet = document.getElementById('sheet');
+    if (sheet && !sheet.hidden) return;
+    if (document.getElementById('daily-modal')) return;
+    if (XY.panels && XY.panels.openDailyNotice) XY.panels.openDailyNotice(true);
   }
 
   /* 状态自己换：到期就从状态词里挑一条 */
@@ -16630,9 +18772,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (!char) return;
 
     var badge = document.getElementById('moments-badge');
+    var momentsUnread = XY.moments ? XY.moments.unread() : 0;
     if (badge) {
-      var n = XY.moments ? XY.moments.unread() : 0;
-      badge.hidden = n <= 0;
+      badge.hidden = momentsUnread <= 0;
+    }
+    var discoverBadge = document.getElementById('discover-tab-badge');
+    if (discoverBadge) {
+      discoverBadge.hidden = momentsUnread <= 0;
+      discoverBadge.textContent = momentsUnread > 99 ? '99+' : String(momentsUnread);
     }
 
     var env = document.getElementById('envelope-hint');
@@ -16938,6 +19085,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       XY.app.afterTour = function () {
         if (!db.meta.welcomed) { startOnboarding(); return; }
         show('chat');
+        setTimeout(maybeDailyStatus, 300);
       };
 
       function afterIntro() {
@@ -17132,7 +19280,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       btn.addEventListener('click', function () {
         var action = btn.getAttribute('data-action');
         if (action === 'profile') XY.panels.open('profile');
-        else if (action === 'daily') XY.panels.open('daily');
+        else if (action === 'daily') XY.panels.openDailyNotice();
         else if (action === 'appearance') XY.panels.open('appearance');
         else if (action === 'menu') XY.panels.open('menu');
       });
@@ -17158,6 +19306,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       XY.panels.checkEnvelopes();
       if (XY.moments.tick) XY.moments.tick();
       if (XY.moments.tickReactions) XY.moments.tickReactions();
+      if (XY.chat && XY.chat.favoriteTick) XY.chat.favoriteTick();
       checkAssetGrowth();
       checkAssetExpenses();
       if (XY.chat && XY.chat.settlePackets) XY.chat.settlePackets();
@@ -17168,6 +19317,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if (XY.moments.tick) XY.moments.tick();
         if (XY.moments.tickReactions) XY.moments.tickReactions();
         if (XY.moments.tickViews) XY.moments.tickViews();
+        if (XY.chat && XY.chat.favoriteTick) XY.chat.favoriteTick();
         checkAssetGrowth();
         checkAssetExpenses();
         if (XY.chat && XY.chat.settlePackets) XY.chat.settlePackets();
@@ -17364,6 +19514,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   /* 安卓返回键 / 手势：优先关面板、返回上一层，返回 false 才退出 App */
   function onBack() {
+    if (document.getElementById('daily-modal')) { XY.panels.closeDailyNotice(); return true; }
     var sheet = document.getElementById('sheet');
     if (sheet && !sheet.hidden) { XY.panels.close(); return true; }
     var view = XY.router.current;
@@ -17383,7 +19534,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return false;
   }
 
-  XY.app = { show: show, renderChatList: renderChatList, refreshBadges: refreshBadges, refreshDiscover: renderDiscover, restartAutoSend: restartAutoSend, checkAssetGrowth: checkAssetGrowth, checkAssetExpenses: checkAssetExpenses, onBack: onBack, openNotificationTarget: openNotificationTarget, db: function () { return db; } };
+  XY.app = { show: show, renderChatList: renderChatList, refreshBadges: refreshBadges, refreshDiscover: renderDiscover, restartAutoSend: restartAutoSend, checkAssetGrowth: checkAssetGrowth, checkAssetExpenses: checkAssetExpenses, onBack: onBack, openNotificationTarget: openNotificationTarget, maybeDailyStatus: maybeDailyStatus, db: function () { return db; } };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
