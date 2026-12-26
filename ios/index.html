@@ -2821,6 +2821,8 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
   z-index: 200;
   display: grid;
   place-items: center;
+  padding: 24px 18px;
+  overflow-y: auto;
   background:
     radial-gradient(80% 60% at 50% 40%, rgba(var(--accent-rgb), .08), transparent 70%),
     var(--bg);
@@ -2860,6 +2862,23 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
   color: var(--ink-3);
   animation: bootFade 1s .25s ease both;
 }
+.boot-recovery {
+  width: min(340px, calc(100vw - 44px));
+  margin: 24px auto 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  text-align: left;
+  box-shadow: var(--shadow-soft);
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.boot-recovery p { margin: 0 0 8px; }
+.boot-recovery__note { color: var(--ink-3); font-size: 12px; }
+.boot-recovery__status { min-height: 1.7em; color: var(--accent); font-size: 12px; word-break: break-all; }
+.boot-recovery .btn { display: block; width: 100%; margin-top: 8px; }
 
 @keyframes bootIn {
   from { opacity: 0; letter-spacing: 18px; }
@@ -4650,7 +4669,7 @@ html[data-theme="dark"] .letter__sign { color: #b3a58d; }
   <div class="boot__inner">
     <div class="boot__title">破次元通讯</div>
     <div class="boot__line"><span></span></div>
-    <div class="boot__hint" id="boot-hint">正在收拾房间…</div>
+    <div class="boot__hint" id="boot-hint">正在读取原有数据…</div>
   </div>
 </div>
 
@@ -6870,6 +6889,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   var idbWriteChain = Promise.resolve();
   var saveTimer = null;
   var lastSaveError = null;
+  var rawRecovery = null;
+  var rawRecoverySize = 0;
+  var fatalLoadError = null;
 
   function uid(prefix) {
     return (prefix || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -7911,7 +7933,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         done = true;
         idbOpenPromise = null;
         reject(new Error('IndexedDB 打开超时'));
-      }, 6000);
+      }, 30000);
       var req;
       try { req = window.indexedDB.open(IDB_NAME, 1); }
       catch (e) { done = true; clearTimeout(timer); idbOpenPromise = null; reject(e); return; }
@@ -7961,7 +7983,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           if (settled) return;
           settled = true;
           reject(new Error('IndexedDB 读取超时'));
-        }, timeoutMs || 8000);
+        }, timeoutMs || 120000);
         function finish(fn, value) {
           if (settled) return;
           settled = true;
@@ -7980,13 +8002,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   function idbGet(key) {
-    return idbGetOnce(key, 8000).catch(function () {
-      /* 旧的连接可能被上一次崩溃留下的读取卡住，换一条连接再试一次。 */
-      resetIdbConnection();
-      return new Promise(function (resolve) { setTimeout(resolve, 350); }).then(function () {
-        return idbGetOnce(key, 8000);
-      });
-    });
+    /* 读取原数据时宁可等久一点，也不能误判成“没有数据”而覆盖。 */
+    return idbGetOnce(key, 120000);
   }
 
   function idbPutRaw(value) {
@@ -8014,18 +8031,39 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   /* 启动时先读 IndexedDB；第一次升级会把旧 localStorage 数据搬过去 */
+  function loadError(code, message, raw) {
+    var e = new Error(message);
+    e.code = code;
+    if (raw) e.raw = raw;
+    return e;
+  }
+
   function loadAsync() {
+    if (!window.indexedDB) return Promise.resolve(load());
     return openIdb().then(function () {
       idbAvailable = true;
       return idbGet('db');
     }).then(function (raw) {
-      if (typeof raw === 'string' && raw) {
+      if (raw !== undefined && raw !== null) {
+        var text = typeof raw === 'string' ? raw : JSON.stringify(raw);
+        rawRecovery = text;
+        rawRecoverySize = text.length;
+        var parsed;
         try {
-          return normalize(JSON.parse(raw));
+          parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
         } catch (e) {
-          console.error('[传讯] IndexedDB 里的数据读不出来，尝试旧数据', e);
+          console.error('[传讯] 原存储记录存在，但 JSON 无法解析', e);
+          throw loadError('DATA_PARSE', '已找到原数据，但内容无法解析', text);
+        }
+        try {
+          return normalize(parsed);
+        } catch (e) {
+          console.error('[传讯] 原存储记录存在，但格式无法识别', e);
+          throw loadError('DATA_NORMALIZE', '已找到原数据，但格式无法识别', text);
         }
       }
+
+      /* 只有 IndexedDB 里确实没有记录时，才迁移旧的 localStorage 数据。 */
       var local = null;
       try { local = localStorage.getItem(KEY); } catch (e) {}
       if (local) {
@@ -8039,15 +8077,20 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           });
         } catch (e) {
           console.error('[传讯] 旧 localStorage 数据解析失败', e);
+          throw loadError('LOCAL_PARSE', '旧本地备份存在，但内容无法解析', local);
         }
       }
       return defaults();
     }).catch(function (err) {
-      console.warn('[传讯] IndexedDB 不可用，改用 localStorage', err);
-      window.__CX_STORE_ERROR = String((err && err.message) || err);
+      if (err && err.code) throw err;
+      var e = new Error('无法读取原存储：' + ((err && err.message) || err));
+      e.code = 'IDB_READ';
+      e.original = err;
+      fatalLoadError = e;
+      window.__CX_STORE_ERROR = String(e.message);
       idbAvailable = false;
       resetIdbConnection();
-      return load();
+      throw e;
     });
   }
 
@@ -8061,6 +8104,32 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       console.error('[传讯] 读取本地数据失败，已使用空白数据', e);
       return defaults();
     }
+  }
+
+  function recoveryInfo() {
+    var local = null;
+    try { local = localStorage.getItem(KEY); } catch (e) {}
+    return {
+      rawBytes: rawRecoverySize || 0,
+      localBytes: local ? local.length : 0,
+      hasRaw: !!rawRecovery,
+      code: fatalLoadError && fatalLoadError.code || '',
+      message: fatalLoadError && fatalLoadError.message || ''
+    };
+  }
+  function rawRecoveryText() { return rawRecovery || ''; }
+  function localRawText() {
+    try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; }
+  }
+  function hasLocalBackup() {
+    try { return !!localStorage.getItem(KEY); } catch (e) { return false; }
+  }
+  function useLocalBackup() {
+    idbAvailable = false;
+    resetIdbConnection();
+    var raw = localRawText();
+    if (!raw) return null;
+    try { return normalize(JSON.parse(raw)); } catch (e) { return null; }
   }
 
   function saveFailed(e) {
@@ -8482,6 +8551,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     exportBundle: exportBundle,
     importBundle: importBundle,
     reset: reset,
+    recoveryInfo: recoveryInfo,
+    rawRecoveryText: rawRecoveryText,
+    localRawText: localRawText,
+    hasLocalBackup: hasLocalBackup,
+    useLocalBackup: useLocalBackup,
     lastError: function () { return lastSaveError; }
   };
 })(window.XY = window.XY || {});
@@ -9740,7 +9814,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     appendRendered(msg);
     playTick('send');
 
-    if (GROUP()) scheduleGroupReads(msg, GROUP());
+    if (GROUP()) {
+      scheduleGroupReads(msg, GROUP());
+    } else {
+      var convKey = 'c:' + ((db.partner && db.partner.id) || '');
+      scheduleDirectRead(db.partner, isConvPending(convKey) ? (300 + Math.random() * 300) : (700 + Math.random() * 500));
+    }
 
     if (!opts.silent) scheduleReply(text);
   }
@@ -9764,7 +9843,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   function scheduleGroupReads(msg, g) {
+    var groupPending = isConvPending('g:' + g.id);
     (g.memberIds || []).forEach(function (id, i) {
+      var base = groupPending ? 300 : 700;
+      var span = groupPending ? 300 : 500;
       setTimeout(function () {
         var gg = (state.db.groups || []).filter(function (x) { return x.id === g.id; })[0];
         if (!gg) return;
@@ -9776,7 +9858,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if (GROUP() && state.groupId === g.id) {
           if (!syncGroupReceiptDom(m)) render();
         }
-      }, 1500 + Math.random() * 2500 + i * 600);
+      }, base + Math.random() * span + i * 250);
     });
   }
 
@@ -11103,6 +11185,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
   }
 
+  /* 单聊已读：每条新消息单独排期，不会再因为回复轮次切换被取消。 */
+  function scheduleDirectRead(targetChar, delay) {
+    if (!targetChar) return;
+    setTimeout(function () {
+      if (!state.db || !targetChar.messages) return;
+      markReadFor(targetChar.messages, targetChar);
+    }, typeof delay === 'number' ? delay : (700 + Math.random() * 500));
+  }
+
   /* 商城分享、礼物等不是通过普通聊天发送的消息，也要能正常把「未读」变成「已读」。 */
   function markMessageRead(ch, msg) {
     if (!ch || !msg) return;
@@ -11464,7 +11555,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     var queued = 0;
     var maxEnd = 0;
-    pool.forEach(function (ch) {
+    pool.forEach(function (ch, memberIndex) {
       var plan = XY.engine.plan({
         settings: db.settings,
         partner: ch,
@@ -11481,7 +11572,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       later(function () {
         if (!replyEpochAlive(key, epoch)) return;
         groupTypingAdd(key, nm);
-      }, Math.max(0, firstDelay - 400));
+      }, Math.max(firstDelay - 400, 1450 + memberIndex * 250));
       plan.messages.forEach(function (pm) {
         charAcc += pm.delayMs;
         later(function () {
@@ -11668,7 +11759,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     later(function () {
       if (!alive()) return;
       markReadFor(targetMsgs, targetChar);
-    }, 1200 + Math.random() * 1600);
+    }, 700 + Math.random() * 500);
 
     if (plan.ignored || plan.empty || !plan.messages.length) {
       if (alive()) {
@@ -11681,8 +11772,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     if (engine.typing) later(function () {
       if (!alive()) return;
+      /* 先已读，再显示正在输入，避免出现“正在输入但没有已读”。 */
+      markReadFor(targetMsgs, targetChar);
       showTypingKey(convKey, [targetChar.name || '梦角']);
-    }, 260);
+    }, 1450);
 
     var acc = 0;
     plan.messages.forEach(function (pm, i) {
@@ -12849,6 +12942,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   /* ---------- 对外 ---------- */
+  /* 修掉旧版本留下的“已经过去很久却还停在未读”的回执，避免升级后旧会话继续卡着。 */
+  function repairStaleReads(db) {
+    var now = Date.now();
+    var changed = false;
+    (db.characters || []).forEach(function (ch) {
+      (ch.messages || []).forEach(function (m) {
+        if (m && m.sender === 'me' && m.status !== 'read' && now - (Number(m.createdAt) || 0) > 30000) {
+          m.status = 'read';
+          changed = true;
+        }
+      });
+    });
+    (db.groups || []).forEach(function (g) {
+      (g.messages || []).forEach(function (m) {
+        if (!m || m.sender !== 'me' || now - (Number(m.createdAt) || 0) <= 30000) return;
+        m.readBy = m.readBy || [];
+        (g.memberIds || []).forEach(function (id) {
+          if (m.readBy.indexOf(id) < 0) {
+            m.readBy.push(id);
+            changed = true;
+          }
+        });
+      });
+    });
+    if (changed) XY.store.saveSoon(db);
+  }
+
   function init(db) {
     state.db = db;
     cacheDom();
@@ -12856,6 +12976,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     applyTheme();
     paintHeader();
     refreshSendState();
+    repairStaleReads(db);
     window.addEventListener('resize', function () {
       if (state.pokeFitTimer) clearTimeout(state.pokeFitTimer);
       state.pokeFitTimer = setTimeout(fitPokeLines, 80);
@@ -19987,6 +20108,45 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     imp.addEventListener('click', function () { document.getElementById('file-import').click(); });
     c2.appendChild(imp);
 
+    var snap = el('div', 'row row--tap');
+    var sm = el('div', 'row__main');
+    sm.appendChild(el('div', 'row__label', '保存原始存储快照'));
+    sm.appendChild(el('div', 'row__hint', '把原始 WebView 存储打包到 下载/破次元通讯恢复，用于数据找回；不会修改当前数据'));
+    snap.appendChild(sm);
+    snap.appendChild(el('div', 'row__value', 'ZIP'));
+    snap.addEventListener('click', function () {
+      if (!window.AndroidNotify || !window.AndroidNotify.backupWebViewData) {
+        XY.toast('当前设备不支持保存存储快照', 'warn', 2600);
+        return;
+      }
+      XY.toast('正在打包原始存储，请稍候…', 'info', 2200);
+      setTimeout(function () {
+        try {
+          var res = window.AndroidNotify.backupWebViewData();
+          XY.toast(String(res || '存储快照已保存'), 'info', 4800);
+        } catch (e) {
+          XY.toast('快照保存失败：' + ((e && e.message) || e), 'warn', 3600);
+        }
+      }, 80);
+    });
+    c2.appendChild(snap);
+
+    var localRow = el('div', 'row row--tap');
+    var lm = el('div', 'row__main');
+    lm.appendChild(el('div', 'row__label', '用本地旧备份重启'));
+    lm.appendChild(el('div', 'row__hint', '当前数据看起来为空时再试；只读取旧本地缓存，不改动原始存储'));
+    localRow.appendChild(lm);
+    localRow.appendChild(el('div', 'row__value', '重启'));
+    localRow.addEventListener('click', function () {
+      if (!XY.store.hasLocalBackup || !XY.store.hasLocalBackup()) {
+        XY.toast('没有找到旧本地备份', 'warn', 2600);
+        return;
+      }
+      try { localStorage.setItem('XY_FORCE_LOCAL', '1'); } catch (e) {}
+      window.location.reload();
+    });
+    c2.appendChild(localRow);
+
     var txt = el('div', 'row row--tap');
     var txm = el('div', 'row__main');
     txm.appendChild(el('div', 'row__label', '单独导出聊天记录'));
@@ -25004,9 +25164,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         appReady = true;
         window.__CX_APP_READY = true;
         flushNotificationTarget();
-        if (window.__CX_STORE_ERROR) {
-          toast('原数据读取超时，已临时使用本地缓存启动；原数据未被覆盖', 'warn', 6500);
-        }
       }
 
       /* 指引结束：还没设置过名字 → 接着走初次设置；否则回到聊天 */
@@ -25049,6 +25206,130 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       }
     }
 
+    /* 读取原存储失败时，不自动用空白数据启动，避免把原来的数据覆盖掉。 */
+    function showStoreRecovery(err) {
+      window.__CX_APP_READY = false;
+      window.__CX_BOOT_ERRORS = window.__CX_BOOT_ERRORS || [];
+      window.__CX_BOOT_ERRORS.push('load: ' + ((err && err.message) || err));
+      var boot = document.getElementById('boot');
+      var inner = boot ? boot.querySelector('.boot__inner') : null;
+      if (!inner) return;
+      var old = document.getElementById('boot-recovery');
+      if (old) old.parentNode.removeChild(old);
+      var hint = document.getElementById('boot-hint');
+      if (hint) hint.textContent = '原数据读取失败，已停止启动';
+      var info = XY.store.recoveryInfo ? XY.store.recoveryInfo() : { rawBytes: 0, localBytes: 0 };
+      var box = document.createElement('div');
+      box.id = 'boot-recovery';
+      box.className = 'boot-recovery';
+      var msg = document.createElement('p');
+      var code = err && err.code;
+      if (code === 'DATA_PARSE' || code === 'DATA_NORMALIZE') {
+        msg.textContent = '已经找到原存储记录（' + (info.rawBytes / 1024 / 1024).toFixed(1) +
+          ' MB），但这一版读不出来。数据还在原存储里，没有删除。请先不要卸载，也不要清除应用数据。';
+      } else if (code === 'LOCAL_PARSE') {
+        msg.textContent = '旧本地备份还在，但读不出来。请先不要卸载或清除应用数据。';
+      } else {
+        msg.textContent = '原存储暂时没有读完（数据较多、被占用或读取超时）。原数据不一定丢失，请先不要卸载，也不要清除应用数据。';
+      }
+      box.appendChild(msg);
+      var note = document.createElement('p');
+      note.className = 'boot-recovery__note';
+      note.textContent = '先保存原始数据或存储快照，再点「再读取一次」；不要点重置或清空。';
+      box.appendChild(note);
+      var status = document.createElement('p');
+      status.id = 'boot-recovery-status';
+      status.className = 'boot-recovery__status';
+      box.appendChild(status);
+
+      function addBtn(label, cls, fn) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn ' + (cls || '');
+        b.textContent = label;
+        b.addEventListener('click', fn);
+        box.appendChild(b);
+        return b;
+      }
+      function stamp() {
+        var d = new Date();
+        function p(n) { return (n < 10 ? '0' : '') + n; }
+        return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+      }
+      function webDownload(name, text, type) {
+        try {
+          var blob = new Blob([text], { type: type || 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 500);
+          status.textContent = '已开始下载：' + name;
+        } catch (e) {
+          status.textContent = '下载失败：' + ((e && e.message) || e);
+        }
+      }
+      function saveText(name, text) {
+        if (!text) { status.textContent = '没有找到可保存的原始数据。'; return; }
+        try {
+          if (window.AndroidNotify && window.AndroidNotify.saveTextToDownloads) {
+            status.textContent = '正在保存…';
+            var res = window.AndroidNotify.saveTextToDownloads(name, text);
+            status.textContent = String(res || '已保存');
+          } else {
+            webDownload(name, text, 'application/json');
+          }
+        } catch (e) {
+          status.textContent = '保存失败：' + ((e && e.message) || e);
+        }
+      }
+
+      addBtn('再读取一次', 'btn--primary', function () { window.location.reload(); });
+      if (info.rawBytes > 0) {
+        addBtn('保存原始数据', '', function () {
+          saveText('破次元通讯-原始数据-' + stamp() + '.json',
+            XY.store.rawRecoveryText ? XY.store.rawRecoveryText() : '');
+        });
+      }
+      if (info.localBytes > 0) {
+        addBtn('保存本地旧备份', '', function () {
+          saveText('破次元通讯-本地旧备份-' + stamp() + '.json',
+            XY.store.localRawText ? XY.store.localRawText() : '');
+        });
+      }
+      addBtn('保存原始存储快照', '', function () {
+        try {
+          if (!window.AndroidNotify || !window.AndroidNotify.backupWebViewData) {
+            status.textContent = '当前环境不支持保存存储快照，请用安卓版再试。';
+            return;
+          }
+          status.textContent = '正在打包 app_webview，文件较大时请等一会…';
+          setTimeout(function () {
+            try {
+              var res = window.AndroidNotify.backupWebViewData();
+              status.textContent = String(res || '存储快照已保存');
+            } catch (e) {
+              status.textContent = '快照保存失败：' + ((e && e.message) || e);
+            }
+          }, 80);
+        } catch (e) {
+          status.textContent = '快照保存失败：' + ((e && e.message) || e);
+        }
+      });
+      if (info.localBytes > 0) {
+        addBtn('用旧本地备份启动', '', function () {
+          var loaded = XY.store.useLocalBackup ? XY.store.useLocalBackup() : null;
+          if (!loaded) { status.textContent = '旧本地备份也读不出来。'; return; }
+          db = loaded;
+          window.__CX_STORE_ERROR = 'USING_LOCAL_BACKUP';
+          start();
+        });
+      }
+      inner.appendChild(box);
+    }
+
     if (params.get('demo') === '1') {
       db = demoDb();
       XY.store.save = function () { return true; };
@@ -25059,13 +25340,26 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
 
     if (XY.store.loadAsync) {
+      try {
+        if (localStorage.getItem('XY_FORCE_LOCAL') === '1') {
+          localStorage.removeItem('XY_FORCE_LOCAL');
+          var localDb = XY.store.useLocalBackup ? XY.store.useLocalBackup() : null;
+          if (localDb) {
+            db = localDb;
+            window.__CX_STORE_ERROR = 'USING_LOCAL_BACKUP';
+            start();
+          } else {
+            showStoreRecovery({ code: 'LOCAL_PARSE' });
+          }
+          return;
+        }
+      } catch (e) {}
       XY.store.loadAsync().then(function (loaded) {
         db = loaded;
         start();
       }, function (err) {
-        console.error('[传讯] 读取数据失败，使用旧方式', err);
-        db = XY.store.load();
-        start();
+        console.error('[传讯] 读取原数据失败，已暂停启动以保护数据', err);
+        showStoreRecovery(err);
       });
       return;
     }
